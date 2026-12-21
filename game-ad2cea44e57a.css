@@ -1,0 +1,1075 @@
+/* Solo destinations are screenshots from the same world as the landmarks. */
+#walkIn { grid-column:1/-1; padding:0 0 13px; margin-bottom:4px; border-bottom:1px solid #223f3524 }
+#walkIn header { margin:1px 2px 10px }
+#walkIn header h3 { font-size:14px; font-weight:750; letter-spacing:.04em; color:#203936 }
+#walkIn header h3::before { content:""; display:inline-block; width:4px; height:13px; background:#a93133; margin-right:7px; transform:skew(-12deg) translateY(1px) }
+#walkIn header small { font-size:12px; color:#556d68 }
+#doors { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px }
+#doors button { display:flex; align-items:flex-start; justify-content:flex-end; flex-direction:column; gap:3px; height:133px;
+ position:relative; isolation:isolate; border-radius:8px; background:#102126; color:#fff; padding:12px; text-align:left; overflow:hidden }
+#doors img,#doors button::before { position:absolute; z-index:-2; inset:0; width:100%; height:100%; object-fit:cover; transition:transform .23s ease }
+#doors button::before { content:""; z-index:-1; background:linear-gradient(180deg,#0c172100 16%,#0d172841 37%,#0b172bea 100%) }
+#doors button::after { content:"↗"; color:var(--gold); font-size:17px; position:absolute; bottom:12px; right:11px; line-height:1 }
+#doors button:is(:hover,:focus-visible) { outline:3px solid #af342d; outline-offset:-2px }
+#doors button:is(:hover,:focus-visible) img { transform:scale(1.06) }
+#doors strong { font-size:17px; line-height:1.25; font-weight:800; text-shadow:0 2px 5px #000 }
+#doors small { color:#fcf7e9; font-size:12px; text-shadow:0 1px 3px #000 }
+#walkIn #doors small { line-height:1.35 }
+@media (min-width:681px) and (max-width:756px) {
+ #doors button { height:111px; padding:10px }
+ #doors strong { font-size:16px }
+ #doors small { font-size:11px }
+}
+@media (max-width:822px) { #doors button::after { display:none } }
+@media (max-width:680px) {
+ #doors { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px }
+ #doors button { height:96px; padding:10px }
+ @media (min-height:491px), (max-width:559px) {
+  #doors:not(:has(button[hidden])) button:first-child { grid-column:1/-1 }
+ }
+ #doors strong { font-size:15px }
+ #doors small { font-size:11px }
+}
+@media (max-height:490px) and (min-width:560px) {
+ #doors { grid-template-columns:repeat(5,minmax(0,1fr)) }
+ #doors button { height:89px; padding:9px }
+ #doors button::after { display:none }
+ #doors strong { font-size:14px }
+ #doors small { font-size:11px }
+}
+@media(prefers-reduced-motion:reduce){#doors img { transition:none }}
+
+/* The moving campus is rendered on #scene, behind the two illustrated covers. */
+body { --gold:#ffda56; --ink:#10151c; --paper:#fffdf5 }
+.atMenu :is(#hud,#menuBtn,#pulse,#vitals,#roomNotice,#recovery) { display:none }
+.atMenu #scene { filter:blur(3px) saturate(.8); transform:scale(1.02); pointer-events:none }
+#frontMenu {
+ position:fixed; inset:0; z-index:10; color:var(--paper);
+ display:grid; grid-template-rows:1fr min(64dvh,50vw) .72fr;
+ padding:0 6.2vw; isolation:isolate;
+ background:linear-gradient(170deg,#070d19db,#0b122267 51%,#050814ee),linear-gradient(0deg,#0a102079,transparent);
+}
+#frontMenu::before {
+ content:""; position:absolute; inset:0; opacity:.18; z-index:-1;
+ background:radial-gradient(#a4a5c899 .7px,transparent .9px) 0 0/4px 4px;
+}
+#frontMenu header,#frontMenu footer { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.brand { transform:skew(-10deg) rotate(-2deg); margin-left:1%; filter:drop-shadow(3px 4px 0 #080e19) }
+.brand h1 { margin:0; font:1000 clamp(28px,min(4.35vw,7.25vh),98px)/1.03 "PingFang SC","Microsoft YaHei",sans-serif; letter-spacing:-.045em; -webkit-text-stroke:.045em; white-space:nowrap }
+.brand h1 span { color:var(--gold); margin-left:.05em }
+.brand div { margin:.52em 0 0 .2em; display:flex; align-items:center; font:1000 italic clamp(9px,1.04vw,21px)/1 Arial,sans-serif; letter-spacing:.24em }
+.brand i { display:inline-block; width:1.65em; height:.68em; margin:0 .58em 0 .34em; transform:skew(-22deg); background:repeating-linear-gradient(90deg,var(--gold) 0 24%,transparent 24% 36%) }
+#frontMenu nav { display:flex; gap:clamp(10px,2.45vw,55px) }
+#frontMenu nav button,#frontSound,#frontMenu footer { font-size:clamp(13px,1.08vw,22px); font-weight:600; letter-spacing:.035em }
+#frontMenu nav button,#frontSound { padding:0; gap:.6em; text-shadow:1px 2px 3px #0006; background:none }
+#frontMenu svg { width:1.4em; height:1.4em }
+#frontMenu nav button:hover,#frontSound:hover { color:var(--gold) }
+#frontMenu button:focus-visible,.gamePanel button:focus-visible { outline:2px solid var(--gold); outline-offset:4px }
+#modes { display:grid; grid-template-columns:repeat(2,1fr); gap:2vw; width:min(76vw,99vh); justify-self:center; transform:skew(-5deg); filter:drop-shadow(0 16px 20px #02060d73) }
+#modes button {
+ --accent:#69f5de; position:relative; isolation:isolate; display:block; height:100%; padding:0;
+ text-align:left; border-radius:0; background:#091420; overflow:hidden; color:white;
+ transition:transform .26s ease,filter .27s; filter:saturate(.81) brightness(.87);
+}
+#modes [data-game="multi"] { --accent:#ff7947 }
+#modes [data-game="world"] { --accent:#d5a3ff }
+#modes button::before,#modes button::after { position:absolute; inset:0; content:"" }
+#modes button::before { background:linear-gradient(0deg,#080e1afa 0%,#090e19ed 10%,#080b19b5 22%,transparent 45%); z-index:-1 }
+#modes button::after { border:solid #ffffff50 1px; border-bottom:4px solid var(--accent); transition:border .18s }
+#modes button.picked { transform:translateY(-.7vh) scale(1.022); filter:none; z-index:2 }
+#modes button.picked::after { border:4px solid var(--gold) }
+#modes button:active { transform:scale(.98) }
+#modes img { position:absolute; z-index:-2; top:0; left:-10%; width:120%; height:100%; object-fit:cover; object-position:50% 30%; transform:skew(5deg); transition:scale .5s }
+#modes .picked img { scale:1.045 }
+.coverText { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; row-gap:clamp(4px,1.2vh,14px); position:absolute; left:8%; bottom:6%; transform:skew(5deg); right:6%; white-space:normal; text-shadow:0 2px 5px #0006 }
+.coverText>span { grid-column:1/-1 }
+.coverText [lang] { display:flex; align-items:center; gap:.6em; font:1000 italic clamp(11px,1.02vw,22px)/1 Arial,sans-serif; letter-spacing:.14em; color:var(--accent) }
+.coverText [lang]::before { content:""; width:1.95em; height:3px; background:currentColor }
+.coverText strong { font:1000 clamp(26px,min(3.2vw,5.6vh),75px)/1.1 "PingFang SC","Microsoft YaHei",sans-serif; transform:skew(-9deg); -webkit-text-stroke:.028em; letter-spacing:-.02em }
+.coverText span:last-child { font-size:clamp(12px,1.04vw,23px); line-height:1.55; text-wrap:balance; font-weight:500; color:#f3f2f1 }
+#frontMenu #modes svg { width:min(2.6vw,4.8vh); height:min(2.6vw,4.8vh); stroke-width:2.4; transition:translate .2s }
+#frontMenu #modes .picked svg { color:var(--gold); translate:15% }
+#frontMenu footer { color:#e3e6ec; display:grid; grid-template-columns:1fr auto 1fr; font-size:clamp(12px,.99vw,21px) }
+#frontMenu footer>div { display:flex; align-items:center; gap:.5em; white-space:nowrap }
+#frontMenu footer kbd,.gamePanel kbd { display:inline-block; border:1px solid #ffffff84; background:#ffffff14; padding:.26em .48em; color:white; font:bold 1em/1.12 Arial; border-radius:4px; margin:0 }
+.keyGuide kbd:last-child { margin-left:1em!important }
+#frontSound { justify-self:end }
+#frontSound.on .muted,#frontSound:not(.on) .waves { display:none }
+#loading { z-index:999; background:#101823; color:white }
+#volumeRow { display:flex; align-items:center; gap:10px; margin:16px 0; font-size:13px }
+#volume { flex:1; accent-color:#23685f }
+#volumeValue { width:4ch; text-align:right }
+#hub.optionsOnly :is(#roomBtn,#travelMenu,#combatTips,#overview,#travelAlbum,#helpBtn,#pauseBtn) { display:none }
+.atMenu #hub.optionsOnly #pulseSound { display:flex }
+#hub :is(#roomBtn,#pauseBtn) {
+ width:100%; margin-top:12px; padding-inline:14px; height:44px; border-radius:2px;
+ background:#ffffff12; color:var(--paper); justify-content:flex-start
+}
+#hub :is(#roomBtn,#pauseBtn) kbd { margin-left:auto; min-width:23px }
+#hub #roomBtn { background:#a2ead3; color:var(--ink) }
+.shooting #hub #roomBtn { background:#ff9879 }
+#hub #roomBtn.live svg { fill:#0002 }
+#hub #roomBtn.live::before { content:""; width:8px; height:8px; background:#15614f; border-radius:50% }
+.gamePanel { width:min(390px,94vw); padding:26px; background:#101720f7; border-radius:4px; border-top:4px solid var(--gold); color:var(--paper); box-shadow:0 20px 100px #0008 }
+.gamePanel::backdrop { background:#0209148f; backdrop-filter:blur(6px) }
+.gamePanel[open],#frontMenu:not([hidden]) { animation:arrive .26s ease-out }
+@keyframes arrive { from { opacity:0; translate:0 9px } }
+.gamePanel h2 { margin:0; font-size:28px; transform:skew(-7deg); font-weight:900 }
+.gamePanel p { line-height:1.85; color:#d5dce4 }
+.gamePanel a,#pauseNotice { color:var(--gold) }
+.gamePanel>button { display:flex; margin-top:10px; width:100%; border-radius:2px; background:#ffffff0f; justify-content:space-between; height:46px; font-size:16px; padding:0 16px }
+.gamePanel>button:hover:enabled,.gamePanel>button:focus-visible { color:#13161b; background:var(--gold) }
+.gamePanel>button:hover kbd,.gamePanel>button:focus-visible kbd { color:inherit; border-color:currentColor }
+.gamePanel .row .close { font-size:26px }
+.gamePanel button:disabled { opacity:.4; cursor:default }
+#pauseNotice:not(:empty) { margin-top:12px }
+#worldMenu { width:min(434px,94vw); padding:clamp(18px,4.5vw,26px) }
+#saveArea { margin-top:14px; position:relative; background:#1a2d38; overflow:hidden; isolation:isolate }
+#saveMap { position:absolute; right:0; width:auto; height:100%; z-index:-1; mask-image:linear-gradient(90deg,transparent,#000 52%) }
+#saveArea>div { width:69%; padding:15px 0 15px 15px; text-shadow:0 1px 4px #081620 }
+#saveArea .skyLine { display:flex; align-items:center; gap:7px; font-weight:650; color:var(--gold); font-size:13px }
+#saveArea svg { width:17px; height:17px }
+#savePlace,#saveQuest { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+#savePlace { margin:5px 0 2px; font-size:20px; font-weight:850 }
+#saveQuest { font-size:13px; color:#d9e9e8 }
+#saveSummary { margin:12px 0 15px; font-size:14px; font-variant-numeric:tabular-nums }
+#worldMenu button:focus-visible { outline-offset:2px }
+#worldMenu #continueGame:disabled { display:none }
+#worldMenu>:is(#continueGame:enabled,#continueGame:disabled + #newGame) { background:var(--gold); color:#10202b; font-weight:800 }
+#worldMenu>:is(#continueGame:enabled,#continueGame:disabled + #newGame)::after { content:'→'; font-size:20px }
+@media(max-width:385px) {
+ #saveArea>div { padding:11px 0 11px 10px }
+ #saveArea>canvas { right:-7px }
+ #savePlace { font-size:17px }
+ #saveQuest { font-size:12px }
+}
+@media(max-height:460px) {
+ #worldMenu { padding:10px 16px; max-height:97dvh }
+ #worldMenu h2 { font-size:22px }
+ #saveArea { margin-top:5px }
+ #saveArea>div { padding:5px 0 5px 12px }
+ #savePlace { font-size:16px; margin:0 }
+ #saveSummary { margin:5px 0; font-size:13px }
+ #worldMenu>button { height:36px; margin-top:5px }
+}
+@media (min-aspect-ratio:2/1) {
+ #frontMenu { padding:0 max(6vw,50vw - 86vh) }
+ .coverText span:last-child { font-size:2vh }
+}
+@media (max-width:980px) {
+ #frontMenu { padding:0 4vw }
+ #frontMenu nav { gap:1.5vw }
+}
+@media (max-width:1024px) and (min-width:661px) and (orientation:landscape) {
+ .coverText span:last-child { min-height:3.1em }
+}
+@media (max-aspect-ratio:1/1), (max-width:660px), (pointer:coarse) {
+ #frontMenu footer .keyGuide { display:none }
+ #frontMenu footer { grid-template-columns:1fr auto }
+}
+@media (max-aspect-ratio: 1/1), (max-width:660px) and (min-height:501px) {
+ #frontMenu { padding:0 6vw; grid-template-rows:auto 1fr auto }
+ #frontMenu header { flex-direction:column; align-items:stretch; gap:1vh; padding:3.5vh 0 1.2vh }
+ #frontMenu nav { justify-content:space-between }
+ .brand { align-self:center }
+ .brand h1 { font-size:min(9vw,5.6vh) }
+ .brand div { font-size:min(2.4vw,1.48vh) }
+ #modes { transform:none; grid-template-columns:1fr; grid-template-rows:repeat(2,1fr); width:100%; margin:0; gap:2vh }
+ #modes img { transform:none; left:18%; width:82%; object-position:50% 35% }
+ #modes button::before { background:linear-gradient(90deg,#09101c 18%,#090d19de 33%,#0b101b30 72%,transparent) }
+ #modes button.picked { transform:scale(1.016) }
+ #modes button::after { border-bottom:1px solid #ffffff50; border-left:4px solid var(--accent) }
+ .coverText { bottom:auto; top:50%; translate:0 -50%; left:6%; transform:none; width:47% }
+ .coverText strong { font-size:min(7vw,4.5vh) }
+ .coverText span:last-child { font-size:clamp(11px,3vw,16px); line-height:1.35 }
+ #frontMenu #modes svg { display:none }
+ #frontMenu footer { padding:1.5vh 0 }
+}
+@media (max-width:660px) and (min-height:501px) and (max-height:580px) {
+ .coverText span:last-child { font-size:clamp(11px,2.5vw,14px) }
+ .coverText { row-gap:4px }
+}
+@media (max-height:500px) and (orientation:landscape) {
+ #frontMenu { grid-template-rows:1fr min(69dvh,100dvh - 84px) .7fr }
+ #frontMenu footer,#frontMenu nav button,#frontSound { font-size:11px }
+ .coverText span:last-child,.brand div { display:none }
+ .coverText strong { font-size:min(5.5vh,4.32vw) }
+ .coverText [lang] { font-size:min(11px,2.1vw) }
+ .brand h1 { font-size:min(7vh,6vw) }
+}
+@media (max-width:390px) and (orientation:landscape) {
+ #frontMenu nav svg { display:none }
+ #frontMenu nav { gap:2.5vw }
+ #frontMenu nav button { font-size:10px }
+ .brand h1 { font-size:5.7vw }
+}
+@media (max-height:410px) and (orientation:portrait) {
+ #frontMenu header { padding:2vh 0 1vh; gap:0 }
+ #frontMenu footer { padding:0 }
+ .brand div,.coverText span:last-child { display:none }
+ .coverText { row-gap:2px }
+}
+@media (prefers-reduced-motion:reduce) {
+ #frontMenu *, .gamePanel[open],#frontMenu:not([hidden]) { transition:none!important; animation:none!important }
+}
+
+/* Campaign HUD */
+.openWorld { --pad:max(20px,2vw); --radar:clamp(170px,16vw,235px) }
+.openWorld.shooting #menuBtn { top:var(--pad); left:var(--pad); height:38px; border-radius:3px; background:#111926d9 }
+.openWorld.shooting :is(#vitals,#battleBoard) { display:none }
+.openWorld.shooting #mini { top:auto; position:fixed; bottom:calc(var(--pad) + 73px); left:var(--pad); height:calc(var(--radar)*.73); width:var(--radar); border-radius:4px; border:2px solid #101820ea }
+.openWorld #belt { top:auto; right:var(--pad); bottom:var(--pad); border-radius:3px }
+.openWorld #belt .slots button[aria-pressed=true] { background:var(--gold); color:#101720 }
+.openWorld #belt .slots button[aria-pressed=true] b { color:#101720 }
+.openWorld #hud .credit { position:fixed; bottom:3px; right:var(--pad); font-size:10px; line-height:1 }
+#worldHUD { position:fixed; inset:0; z-index:3; color:white; font-weight:650; pointer-events:none; font-variant-numeric:tabular-nums }
+#worldHUD>* { position:absolute }
+#worldHUD button { pointer-events:auto; color:white; background:#0a101cda; border:1px solid #ffffff42; border-radius:3px }
+#worldHUD button:hover { background:#191d2b }
+#worldHUD kbd { color:var(--gold); border:1px solid currentColor; padding:2px 4px; font:700 12px/1.2 system-ui; margin:0 }
+#wallet { display:grid; justify-items:end; right:var(--pad); top:var(--pad); text-shadow:0 2px 4px #000,1px 1px #000,-1px -1px #0008; line-height:1.25 }
+#cash { color:#83ffbb; font:italic 1000 clamp(25px,2.5vw,42px)/1.1 Arial }
+#rep { font-size:17px; letter-spacing:.06em; color:var(--gold) }
+#changeLog { opacity:0; margin-top:6px }
+#worldHUD #objective { display:grid; text-align:left; left:var(--pad); top:calc(var(--pad) + 53px); grid-template-columns:1fr auto; border:none; border-left:3px solid var(--gold); font-size:13px; line-height:1.4; white-space:normal; height:auto; gap:4px 14px; padding:11px 14px; border-radius:0; background:linear-gradient(100deg,#09101dea,#0c1826c9) }
+#worldHUD #objective.marked { --gold:#ff966f }
+#objective strong { grid-column:1/-1; font-size:17px; font-weight:850; color:var(--gold) }
+#objective b { color:var(--gold); white-space:nowrap }
+#objective b.bearing::before { content:""; display:inline-block; width:.94em; height:1em; vertical-align:-.12em; margin-right:.32em; background:currentColor; clip-path:polygon(50% 0,95% 100%,50% 75%,5% 100%); transform:rotate(var(--angle)) }
+#playerBars { display:grid; gap:2px; bottom:var(--pad); left:var(--pad); width:var(--radar); font-size:12px; padding:5px 9px; background:#0c1421ea; border-radius:3px }
+#playerBars div { display:flex; align-items:center; gap:7px }
+#playerBars i { flex:1; background:#ffffff29 }
+#playerBars em { display:block; height:6px; background:var(--fill) }
+#playerBars b { text-align:right; min-width:3ch }
+#healthBar { --fill:#ff6f65 }
+#staminaBar { --fill:#68e9c1 }
+#energyBar { --fill:var(--gold) }
+#bagBtn { bottom:calc(var(--pad) + 89px); right:var(--pad); height:34px; font-size:13px }
+#punchBtn { display:none }
+#notices { top:9%; left:50%; translate:-50% 0; text-align:center; max-width:50vw; display:grid; justify-items:center; gap:4px }
+#notices div,#warning:not(:empty) { padding:7px 13px; border-left:3px solid var(--gold); background:#111827ce; animation:arrive .19s }
+#warning:not(:empty) { bottom:12%; left:50%; translate:-50% 0; color:#ff9289; border-color:currentColor }
+#damageShade,#worldDeath,#worldMarkers { inset:0 }
+#damageShade { opacity:0; background:radial-gradient(ellipse at center,transparent 40%,#f11808bf) }
+#worldDeath { display:grid; place-content:center; gap:8px; text-align:center; font-size:18px; background:#12182899; backdrop-filter:grayscale(1); z-index:6; pointer-events:auto }
+#worldDeath strong { color:#ff6267; transform:skew(-8deg); font-size:clamp(50px,8vw,118px); font-weight:1000; -webkit-text-stroke:.04em }
+#hitMark { top:50%; left:50%; translate:-50% -50%; opacity:0; width:32px; height:32px; rotate:45deg; filter:drop-shadow(0 1px 1px #000) }
+#hitMark::after,#hitMark::before { content:""; position:absolute; top:15px; width:100%; height:2px; background:linear-gradient(90deg,var(--gold) 28%,transparent 28% 72%,var(--gold) 72%) }
+#hitMark::after { rotate:90deg }
+#worldHUD #interact { bottom:max(19%,120px); left:50%; translate:-50% 0; padding:0 17px; font-size:16px; gap:11px; border-bottom:2px solid var(--gold) }
+#worldMarkers>div { position:absolute; translate:-50% -100%; text-align:center; white-space:nowrap; background:#0c101ecc; border-radius:2px; color:var(--gold); font-size:12px; padding:2px 6px }
+#worldMarkers .tracked { border:1px solid var(--gold); color:var(--gold); z-index:2 }
+#worldMarkers .shop { color:#85ffca }
+#worldMarkers .enemy { color:white; min-width:68px }
+#worldMarkers .enemy i { display:block; height:4px; background:linear-gradient(90deg,#ff6355 var(--hp),#fff3 var(--hp)); margin:2px 0 }
+#inventory,#store { width:min(490px,93vw); padding:22px }
+#inventory nav { display:flex; border-bottom:1px solid #fff3; gap:4px; margin:14px 0 }
+#inventory nav button { border-radius:0; padding-inline:10px }
+#inventory nav button[aria-pressed=true] { border-bottom:3px solid var(--gold); color:var(--gold); background:#ffe19414 }
+#bagList>div,#goods>div { display:grid; grid-template-columns:1fr auto; padding:12px 0; border-bottom:1px solid #fff2; gap:4px 10px; align-items:center }
+:is(#bagList,#goods) :is(strong,span,small) { grid-column:1 }
+:is(#bagList,#goods) strong { font-size:16px }
+:is(#bagList,#goods) span { color:#c7d0dc; font-weight:400 }
+:is(#bagList,#goods) small { color:#7ff6cc; font-size:13px }
+:is(#bagList,#goods) button { grid-column:2; grid-row:1/4; background:var(--gold); color:#101522; border-radius:2px; height:36px }
+#bagNotice,#storeNotice { color:var(--gold); margin-top:12px; min-height:22px }
+#inventory.stationList #bagList button { min-width:61px; min-height:42px }
+@media (max-height:630px) {
+ #inventory.stationList { padding:12px 16px }
+ #inventory.stationList h2 { font-size:22px }
+ #inventory.stationList nav { margin:5px 0 }
+ #inventory.stationList nav button { height:36px }
+ #inventory.stationList #bagList>div { gap:2px 6px; padding:8px 0 }
+ #inventory.stationList #bagNotice { font-size:13px; margin-top:9px; min-height:16px }
+}
+@media (min-width:620px) and (max-height:506px) {
+ #inventory.stationList { width:min(756px,95vw) }
+ #inventory.stationList #bagList { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 26px }
+ #inventory.stationList #bagList>div { padding:6px 0 }
+}
+@media (min-width:620px) and (max-height:355px) {
+ #inventory.stationList { padding:6px 14px }
+ #inventory.stationList nav { margin:0 }
+ #inventory.stationList .row { height:35px }
+ #inventory.stationList #bagList>div { padding:4px 0 }
+}
+@media (pointer:coarse),(max-width:670px),(max-height:500px) {
+ .openWorld { --pad:12px; --radar:135px }
+ .openWorld.shooting #menuBtn { height:34px; padding:0 9px; font-size:12px }
+ .openWorld.shooting #mini { top:calc(92px + var(--pad)); bottom:auto; width:var(--radar); height:86px }
+ #worldHUD #objective { top:calc(34px + var(--pad)); width:var(--radar); height:58px; padding:5px 7px; font-size:10px; gap:0 3px; line-height:1.17 }
+ #objective strong { font-size:12px }
+ #playerBars { top:calc(178px + var(--pad)); bottom:auto; font-size:10px; gap:0; padding:3px 6px }
+ #playerBars em { height:4px }
+ #bagBtn { bottom:auto; top:calc(57px + var(--pad)); font-size:12px; height:29px }
+ #bagBtn kbd { display:none }
+ #notices { top:auto; bottom:14px; font-size:11px; max-width:87vw; width:max-content; gap:2px }
+ #notices div { padding:4px 7px }
+ #notices div:not(:last-child) { display:none }
+ #warning:not(:empty) { bottom:33%; font-size:11px; text-align:center }
+ #worldHUD #interact { font-size:13px; height:35px }
+ #punchBtn { display:flex; right:22px; bottom:138px; font-size:12px }
+ .battleDriving #punchBtn { display:none }
+ .openWorld #belt { bottom:184px }
+ .openWorld.battleDriving #belt { bottom:230px }
+}
+@media (pointer:coarse) and (min-width:671px) and (min-height:511px) {
+ #wallet #cash { font-size:28px }
+ #wallet #rep { font-size:16px }
+ #wallet #changeLog { position:absolute; top:55px; right:62px; font-size:13px; white-space:nowrap }
+}
+@media (max-height:510px) {
+ .openWorld { --radar:117px; --pad:8px }
+ .openWorld.shooting #mini { top:var(--pad); left:calc(var(--radar) + 14px) }
+ #playerBars { top:calc(96px + var(--pad)) }
+ #notices { top:5%; bottom:auto; max-width:34vw }
+ #worldHUD #interact { bottom:12% }
+ #worldHUD #bagBtn { top:58px }
+ .openWorld #belt { bottom:auto; top:96px }
+ .openWorld #punchBtn { bottom:128px; height:34px }
+ .openWorld.battleDriving #belt { bottom:auto }
+ #changeLog { position:absolute; top:52px; right:64px; font-size:12px; white-space:nowrap }
+
+}
+
+#stow { display:none }
+.openWorld:not(.battleDriving) #stow {
+ display:flex; align-items:center; justify-content:center; height:31px; min-width:72px; gap:6px;
+ padding:0 9px; border-radius:3px; font-size:12px; color:#e4e8ec; background:#ffffff15
+}
+.openWorld .equipmentActions { display:flex; align-items:center; gap:4px; margin-top:3px }
+.openWorld #belt .equipmentActions :is(#pulseReload,#itemInfo) { flex:1; white-space:nowrap }
+.openWorld #pulse.stowed :is(#blaster,#pulseFire,#reticle,#belt .slots,#pulseReload,#itemInfo) { display:none }
+.openWorld #pulse.stowed .equipmentActions { margin:0 }
+.openWorld #pulse.stowed #stow { width:100%; color:#fff; background:transparent }
+.openWorld.battleDriving #pulse.stowed #stow { display:none }
+.openWorld #pulse.sheltering #blaster { visibility:hidden }
+.openWorld #blaster { transition:translate .22s ease-out }
+.openWorld.talking #blaster { translate:0 20% }
+.openWorld.greeting #blaster { translate:0 83% }
+.openWorld.greeting #reticle { opacity:.18 }
+@media (prefers-reduced-motion:reduce) { .openWorld #blaster { transition:none } }
+.openWorld.down #worldHUD>:not(#worldDeath),.openWorld.down #hud,.openWorld.down #menuBtn { visibility:hidden }
+@media (max-width:670px) and (min-height:511px), (pointer:coarse) and (orientation:portrait) {
+ .openWorld #belt,.openWorld.battleDriving #belt { top:calc(var(--pad) + 92px); bottom:auto; width:112px }
+ .openWorld #belt .slots { flex-direction:column; display:grid }
+ .openWorld #belt .slots button { height:29px }
+ .openWorld #belt #itemInfo { font-size:11px; white-space:normal }
+ .openWorld #belt .equipmentActions { flex-direction:column; gap:1px }
+ .openWorld:not(.battleDriving) #stow { width:100% }
+ .openWorld #belt .equipmentActions :is(#pulseReload,#itemInfo) { flex:none; white-space:normal }
+ .openWorld #battleDrive { display:grid; font-size:12px; text-align:center; gap:2px }
+ #worldHUD #interact { bottom:32%; height:33px }
+ #changeLog { position:absolute; top:52px; right:58px; font-size:11px; white-space:nowrap }
+ #warning:not(:empty) { bottom:24%; font-size:10px; width:max-content; max-width:55vw; padding:4px }
+ #punchBtn { height:36px; bottom:133px }
+
+}
+@media (max-height:510px) {
+ #worldHUD #interact { bottom:10% }
+}
+/* On short landscape displays keep the bag beside the equipment row.
+   Leave a clear lane for the two thumb buttons and the fire pad. */
+@media (max-height:355px) and (orientation:landscape) {
+ .openWorld #belt { top:clamp(60px,calc(100vh - 249px),92px); right:67px }
+ .openWorld #belt .slots button { height:30px }
+ .openWorld #belt kbd,.openWorld #belt .slots b { display:none }
+ .openWorld #belt .slots button { font-size:12px; padding:0 7px }
+ #worldHUD #bagBtn { top:clamp(65px,calc(100vh - 244px),97px); height:31px }
+ #wallet #changeLog { top:16px; right:96px }
+ .openWorld.shooting:not(.battleDriving) .mobile :is(#action,#extra) { bottom:125px; height:34px }
+}
+/* Keep an active conversation clear of the speaker's face and the
+   portrait thumb pads. On short phones the mini-map sits along the top. */
+@media (pointer:fine) and (min-width:671px) and (min-height:511px) {
+ #worldHUD.atContact #notices {
+   top:calc(var(--pad) + 132px);left:var(--pad);translate:0;
+   text-align:left;justify-items:start;max-width:min(324px,30vw)
+ }
+}
+@media (pointer:fine) and (min-height:511px) and (max-height:650px) {
+ #worldHUD.atContact #notices div:not(:last-child){display:none}
+}
+@media (max-width:670px) and (min-height:511px),(pointer:coarse) and (orientation:portrait) {
+ .openWorld:not(.indoors):where(:not(.cafeSeat)) #worldHUD #interact {bottom:max(32%,177px)}
+ .openWorld:not(.indoors):where(:not(.cafeSeat)) #worldHUD #notices {bottom:calc(max(32%,177px) + 39px)}
+ .openWorld:not(.indoors):where(:not(.cafeSeat)) #worldHUD #warning:not(:empty) {bottom:calc(max(32%,177px) + 73px)}
+}
+@media (orientation:landscape) and (max-height:510px) and (max-width:754px) {
+ .openWorld:not(.indoors):where(:not(.cafeSeat)) #worldHUD #notices {top:12px;left:calc(50% + 76px);max-width:calc(100vw - 350px)}
+}
+@media (orientation:landscape) and (max-height:355px) {
+ #worldHUD #playerBars {padding-block:2px;line-height:1.25}
+}
+#loading .welcome strong { font:900 italic clamp(24px,5vw,52px)/1.1 system-ui; color:var(--gold); letter-spacing:-.04em }
+#loading .welcome a { color:#becad6 }
+#loading .welcome progress { accent-color:var(--gold) }
+
+#hub,#help,#room {
+ color:var(--paper); background:#101720f7; border-radius:4px; border-top:4px solid var(--gold);
+ box-shadow:0 20px 100px #0008
+}
+#hub #hubTitle,#help h2,#room h2 { font-size:24px; transform:skew(-7deg); font-weight:900 }
+#hub :is(#quality,.modes,label),#room #roster { border-color:#ffffff24 }
+#hub :is(#qualityHint,#combatTips,#paceInfo,#paceReset,small),#help p,#room small,#roomClose { color:#b7c4d3 }
+#hub :is(#volume,#pace) { accent-color:var(--gold) }
+#hub :is(#settings,#pacePanel) { background:none }
+body:is(.atMenu,.shooting) #hub.optionsOnly #full { grid-column:auto }
+#hub :is(#quality span,.choices button,#times button,.modes button,#pacePanel button),#room button {
+ border-radius:2px; background:#ffffff12; color:var(--paper)
+}
+#hub #paceValue { color:var(--gold) }
+#hub :is(#quality input:checked+span,button[aria-pressed=true]),#room button.primary,#enterRoom button {
+ color:var(--ink); background:var(--gold)
+}
+#hub :is(#quality input:focus-visible+span,button:focus-visible),#room :focus-visible { outline:2px solid var(--gold); outline-offset:2px }
+#hub button:hover:enabled,#room button:hover:enabled { background:var(--paper); color:var(--ink) }
+#room p { color:#dce4ec }
+#room #roomClose { background:none }
+#roomCode { background:#0003; border-color:#ffffff40; border-radius:2px }
+#roomCode::placeholder { color:#a9b6bf }
+#room #exitBattle { margin-top:18px; width:100% }
+#room #leaveRoom,#room #exitBattle,#room #roomInfo,#roomRoute.wait { color:#ffab91 }
+#roomRoute { color:#a2ead3 }
+/* Keep the topic list and close button reachable on a short screen. */
+#help[open] {
+ display:grid; grid-template-columns:clamp(88px,24vw,154px) minmax(0,1fr);
+ grid-template-rows:auto minmax(0,1fr); width:754px; height:min(92dvh,620px);
+ overflow:hidden; padding:0
+}
+#help .row { grid-column:1/-1; padding:10px 15px 10px 24px; gap:14px; border-bottom:1px solid #ffffff24 }
+#help .close { font-size:26px; padding:0; width:40px; border-radius:2px }
+#helpMode { margin-right:auto; color:var(--gold); font-size:13px; font-weight:650 }
+#helpTabs,#helpPages>section { overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#778494 #1a212b }
+#helpTabs { background:#060d155e; padding:12px 10px; border-right:1px solid #ffffff12 }
+#helpTabs button {
+ justify-content:flex-start; width:100%; height:44px; margin-bottom:3px; padding:0 16px;
+ font-size:15px; color:#d2deec; border-radius:2px; transition:none; scroll-margin-block:5px
+}
+#help button:hover:not([aria-selected=true]) { background:#ffffff1a; color:white }
+#helpTabs button[aria-selected=true] { background:var(--gold); color:var(--ink); font-weight:800 }
+#help :focus-visible { outline:2px solid var(--gold); outline-offset:1px }
+#helpPages { min-height:0 }
+#helpPages>section { height:100%; padding:24px 28px }
+#helpPages>section:focus-visible { outline-offset:-3px }
+#help h3 { font-size:21px; font-weight:750; text-wrap:balance }
+#help :is(dd,p) { text-wrap:pretty; line-break:strict }
+#help dd { margin:0 }
+#help [data-place] h3 {
+ display:flex; align-items:flex-end; isolation:isolate; position:relative; overflow:hidden;
+ margin:-24px -28px 0; padding:16px 28px; min-height:116px; text-shadow:0 2px 3px #000b
+}
+#help h3 img,#help [data-place] h3::after {
+ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2
+}
+#help [data-place] h3::after {
+ content:""; z-index:-1; background:linear-gradient(0deg,#101720 0%,#101720b0 28%,#10172000 88%)
+}
+#help p { margin:11px 0; line-height:1.7; font-size:14px; color:#c6d2e0 }
+#help dl { display:grid; grid-template-columns:minmax(66px,18%) minmax(0,1fr); gap:0; margin:16px 0 0; line-height:1.65 }
+#help :is(dt,dd) { padding:9px 0; border-top:1px solid #ffffff1a }
+#help dt { color:var(--gold); padding-right:8px; font-weight:700 }
+@media (max-width:620px),(max-height:460px) {
+ #help .row { padding:3px 8px 3px 14px; gap:10px }
+ #help h2 { font-size:20px }
+ #helpTabs { padding:6px }
+ #helpTabs button { font-size:13px; padding:0; justify-content:center; height:38px }
+ #helpPages>section { padding:14px 16px }
+ #help h3 { font-size:17px }
+ #help [data-place] h3 { margin:-14px -16px 0; padding:8px 16px; min-height:78px }
+ #help p,#help dl { font-size:13px; margin:8px 0 }
+ #help :is(dt,dd) { padding:7px 0 }
+}
+@media (max-width:520px) and (min-height:490px) {
+ #help[open] { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr); height:min(94dvh,770px) }
+ #helpTabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; border-bottom:1px solid #ffffff1f }
+ #helpTabs button { background-color:#ffffff0d; margin:0; scroll-margin-block:0 }
+}
+@media (max-width:440px) and (max-height:489px) {
+ #help dl { display:block }
+ #help dt { padding-bottom:0 }
+ #help dd { border:0; padding:2px 0 8px }
+}
+@media (max-height:735px) {
+ #hub { padding:14px }
+ #hub :is(#roomBtn,#pauseBtn,#tourBtn,.choices button,.modes [data-mode],#quality span) { height:36px }
+ #hub :is(#quality,#volumeRow) { margin:9px 0; padding-top:8px }
+ #hub :is(.choices,.modes,#roomBtn,#pauseBtn) { margin-top:8px }
+}
+@media (pointer:coarse),(max-width:670px) {
+ .openWorld.shooting:not(.battleDriving) .mobile :is(#action,#extra) {
+  display:flex; font-size:12px; border-radius:3px; background:#0a101cda;
+  color:white; height:36px; border:1px solid #ffffff42; bottom:120px
+ }
+ .openWorld.shooting:not(.battleDriving) .mobile #action { right:78px }
+ .openWorld.shooting:not(.battleDriving) .mobile #extra { left:25px }
+}
+
+#interiorPrompt,#interiorToast,#interiorExtra,#interiorPractice {
+ position:fixed;z-index:6;bottom:max(10vh,68px);left:50%;transform:translateX(-50%);
+ color:#f8fcff;background:#101923ee;border-radius:5px;border:1px solid #ffffff42;
+ padding:0 16px;min-height:44px;font-size:15px;box-shadow:0 5px 22px #09203430;
+ max-width:92vw;white-space:normal
+}
+#interiorPrompt kbd,#interiorExtra kbd,#interiorPractice kbd { color:#102136;background:#ffdc67;font-size:14px;padding:2px 7px;margin:0 4px 0 0 }
+#interiorToast { display:grid;place-items:center;pointer-events:none;bottom:auto;top:12vh;line-height:1.55 }
+#interiorExtra { bottom:calc(max(10vh,68px) + 54px) }
+.openWorld #interiorExtra { bottom:max(8%,58px) }
+.indoors #warning:not(:empty) { bottom:var(--pad);font-size:12px;white-space:nowrap;padding:4px 9px }
+@media (pointer:coarse),(max-width:670px) {
+ .indoors #warning:not(:empty) { bottom:40%;font-size:11px }
+}
+@media (max-height:510px) {
+ .indoors #warning:not(:empty) { bottom:3px;font-size:10px }
+}
+.indoors #worldMarkers,.inspecting #worldMarkers,.operating #belt { visibility:hidden }
+/* One small point on the shelf when several products are within reach. */
+.shoppingAim #hud::after {
+ content:"";position:fixed;pointer-events:none;top:50%;left:50%;translate:-50% -50%;
+ width:5px;height:5px;border-radius:50%;background:#fff7db;box-shadow:0 0 0 1.5px #201b14a6,0 0 4px #1c0c0866
+}
+/* Keep the central line of sight clear down to the open locker tray. */
+.inspecting #interiorPrompt,.inspecting #worldHUD #interact {
+ bottom:max(14px,env(safe-area-inset-bottom));left:calc(50% - 118px)
+}
+.inspecting #interiorExtra,.openWorld.inspecting #interiorExtra {
+ bottom:max(14px,env(safe-area-inset-bottom));left:calc(50% + 118px)
+}
+@media (pointer:coarse),(max-height:510px) {
+ .inspecting #interiorToast { top:11px;bottom:auto;max-width:min(46vw,380px) }
+ .inspecting #interiorPrompt,.inspecting #worldHUD #interact {
+    left:calc(50% - 77px);max-width:151px;min-height:41px;padding-inline:9px
+ }
+ .inspecting #interiorExtra,.openWorld.inspecting #interiorExtra {
+    left:calc(50% + 74px);max-width:132px;min-height:41px;padding-inline:9px
+ }
+}
+@media (max-width:670px) and (min-height:511px) {
+ .inspecting #interiorPrompt,.inspecting #worldHUD #interact {
+    left:50%;bottom:max(26px,env(safe-area-inset-bottom));min-height:42px;max-width:46vw
+ }
+ .inspecting #interiorExtra,.openWorld.inspecting #interiorExtra {
+    left:50%;bottom:max(78px,env(safe-area-inset-bottom));min-height:42px;max-width:44vw
+ }
+ .inspecting #interiorToast { top:calc(env(safe-area-inset-top) + 210px);bottom:auto }
+ .inspecting #notices { bottom:auto;top:calc(env(safe-area-inset-top) + 220px) }
+}
+.checkingSlip :is(#warning,#objective,#mini,#belt,#notices,#interiorToast,#playerBars,#action,#extra,#bagBtn,#changeLog) { visibility:hidden }
+.checkingSlip #interiorPrompt,.checkingSlip #worldHUD #interact {
+ bottom:max(9px,env(safe-area-inset-bottom));left:50%;min-height:39px
+}
+.readingBook :is(#look,#warning,#objective,#mini,#belt,#notices,#interiorToast,#playerBars) { visibility:hidden }
+.cafeSeat :is(#look,#objective,#mini,#belt) { visibility:hidden }
+@media (min-height:511px) and (min-width:671px) {
+ :is(.readingBook,.cafeSeat) #interiorPrompt,:is(.readingBook,.cafeSeat) #worldHUD #interact {
+   bottom:max(11px,env(safe-area-inset-bottom));left:calc(50% - 90px);min-height:41px
+ }
+ :is(.readingBook,.cafeSeat) #interiorExtra,.openWorld:is(.readingBook,.cafeSeat) #interiorExtra {
+   bottom:max(11px,env(safe-area-inset-bottom));left:calc(50% + 90px);min-height:41px
+ }
+}
+@media (min-height:511px) and (max-width:670px) {
+ :is(.readingBook,.cafeSeat) #interiorPrompt,:is(.readingBook,.cafeSeat) #worldHUD #interact,
+ :is(.readingBook,.cafeSeat) #interiorExtra,.openWorld:is(.readingBook,.cafeSeat) #interiorExtra {
+   bottom:max(27px,env(safe-area-inset-bottom));left:27%;min-height:44px;
+   font-size:14px;padding-inline:10px;white-space:nowrap;max-width:45vw
+ }
+ :is(.readingBook,.cafeSeat) #interiorExtra,.openWorld:is(.readingBook,.cafeSeat) #interiorExtra { left:73% }
+}
+@media (max-height:510px) {
+ :is(.readingBook,.cafeSeat) #interiorPrompt,:is(.readingBook,.cafeSeat) #worldHUD #interact {
+   bottom:max(8px,env(safe-area-inset-bottom));left:18%;min-height:39px
+ }
+ :is(.readingBook,.cafeSeat) #interiorExtra,.openWorld:is(.readingBook,.cafeSeat) #interiorExtra { bottom:max(8px,env(safe-area-inset-bottom));left:72%;min-height:39px }
+}
+/* Leave the middle of the image free for the cup and wrist. The health
+   warning belongs beside the gauges, including on small touch screens. */
+.cafeSeat:not(.readingBook) #interiorPrompt,
+.cafeSeat:not(.readingBook) #worldHUD #interact { left:27% }
+.cafeSeat:not(.readingBook) #interiorExtra { left:73%;white-space:normal;line-height:1.35 }
+.cafeSeat #worldHUD #playerBars { top:calc(var(--pad) + 46px);bottom:auto }
+.cafeSeat #worldHUD #warning:not(:empty) {
+ top:calc(var(--pad) + 119px);bottom:auto;left:var(--pad);translate:none;
+ text-align:center;width:var(--radar);white-space:normal;line-height:1.3;padding:4px
+}
+.cafeSeat #worldHUD #notices div:not(:last-child) { display:none }
+@media(max-width:670px), (pointer:coarse), (max-height:510px) {
+ .cafeSeat #worldHUD #warning:not(:empty) { top:calc(var(--pad) + 101px);font-size:10px;min-width:134px }
+ .cafeSeat #worldHUD #notices { top:calc(var(--pad) + 145px);bottom:auto;width:max-content;max-width:91vw }
+ .cafeSeat:not(.readingBook) #interiorExtra { padding:6px;min-width:min(123px,44vw);max-width:46vw }
+}
+@media(orientation:landscape) and (min-width:525px) {
+ .cafeSeat #worldHUD #notices { top:var(--pad);bottom:auto;max-width:37vw }
+}
+:is(.withTray,.operating) :is(#pulse,#punchBtn) { display:none!important }
+.seated :is(#hint,#pulse,#punchBtn,#move,#action,#extra) { display:none!important }
+@media (pointer:coarse),(max-width:670px) {
+ #interiorPrompt { bottom:max(25vh,149px);font-size:13px;min-height:46px }
+ #interiorExtra { bottom:max(16vh,90px);font-size:13px;min-height:44px }
+ #interiorToast { font-size:13px;white-space:normal;text-align:center;max-width:72vw;width:max-content }
+ #interiorPrompt kbd,#interiorExtra kbd,#interiorPractice kbd { display:none }
+}
+/* Clear the jump and sprint controls on compact phones. Keep the
+   shutter above the camera stick even on 320px screens. */
+@media (max-width:485px) and (min-height:511px) {
+ .courtBench:not(.seated) #interiorPrompt,.courtBench:not(.seated) #worldHUD #interact {
+   bottom:max(26vh,calc(185px + env(safe-area-inset-bottom)));padding-inline:9px;min-height:41px
+ }
+ .courtBench.seated:where(:not(.cafeSeat)) #interiorPrompt,.courtBench.seated:where(:not(.cafeSeat)) #worldHUD #interact {
+   bottom:max(21vh,calc(138px + env(safe-area-inset-bottom)));left:31%;padding-inline:10px;min-height:44px
+ }
+ .courtBench.seated:where(:not(.cafeSeat)) #interiorExtra {
+   bottom:max(21vh,calc(138px + env(safe-area-inset-bottom)));left:74%;padding-inline:11px;min-height:44px
+ }
+}
+/* Match the portrait placement of the primary world action. A landscape
+   touch tablet uses the desktop action position instead. */
+@media (max-width:670px) and (min-height:511px), (pointer:coarse) and (orientation:portrait) {
+ .openWorld #interiorExtra { bottom:20% }
+}
+@media (max-width:670px) and (min-height:511px) {
+ #interiorToast { top:calc(env(safe-area-inset-top) + 204px);font-size:12px;min-height:36px }
+}
+@media (max-height:510px) {
+ .openWorld #interiorExtra { bottom:26% }
+ #interiorToast { top:auto;bottom:5vh;min-height:35px }
+
+}
+
+/* Leave the map credit clear of the seated actions, including on tablets. */
+.openWorld #hud .credit { width:max-content }
+.cafeSeat:not(.readingBook) #interiorPrompt,.cafeSeat:not(.readingBook) #worldHUD #interact,
+.cafeSeat:not(.readingBook) #interiorExtra,.openWorld.cafeSeat #interiorExtra {
+ bottom:max(23px,env(safe-area-inset-bottom))
+}
+@media (max-height:510px) {
+ .cafeSeat:not(.readingBook) #interiorPrompt,.cafeSeat:not(.readingBook) #worldHUD #interact,
+ .cafeSeat:not(.readingBook) #interiorExtra,.openWorld.cafeSeat #interiorExtra {
+   max-width:45vw;padding-inline:8px
+ }
+ .cafeSeat #interiorToast { top:max(12px,env(safe-area-inset-top));bottom:auto;max-width:45vw }
+}
+@media (max-height:510px) and (max-width:509px) {
+ .cafeSeat #interiorToast { top:max(56px,calc(env(safe-area-inset-top) + 45px));max-width:86vw }
+}
+
+/* Floor selector shares the campus map dialog, keyboard and focus handling. */
+#map.floorGuide aside>:is(.search,#matches,#friendFocus,#choice),
+#map.floorGuide main>:not(#floorCanvas,#classPlan,#marketPlan),.indoors #mini :is(.north,.miniShortcut){display:none!important}
+#mapScope{flex:none;height:35px;background:#e6edeb;color:#204a51}
+#floorCanvas{position:absolute;inset:0;background:#142e37;touch-action:manipulation}
+#floorPanel{display:flex;flex:1;min-height:0;flex-direction:column;gap:12px}
+#floorTabs{display:flex;gap:5px}
+#floorTabs button{flex:1;border:1px solid #204d5322}
+#floorTabs button[aria-pressed=true]{color:#fff;background:#183f4d}
+#floorPanel p{margin:0;font-size:13px;line-height:1.65}
+#floorSummary{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#floorFacts{color:#246a61;font-weight:650}
+#floorFind{flex:none;height:32px;font-size:13px;padding-inline:9px;background:#dbeee5;color:#185344}
+#floorFind:hover{background:#c4e8db}
+#floorTables{
+ flex:none;margin-left:auto;height:32px;padding-inline:9px;background:#214d57;color:#fff;
+ border-radius:8px;font-size:13px
+}
+#floorTables:is(:hover,[aria-expanded=true]){background:#327366}
+@media (max-width:670px){#floorTables{height:28px;padding-inline:6px;font-size:12px}}
+#floorFind[aria-pressed=true]{color:#9c3925;background:#fa664620}
+#floorPlaces{display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin;gap:4px}
+#floorPlaces button{flex:none;justify-content:flex-start;padding-inline:9px}
+#floorPlaces span{font:650 12px/24px system-ui;color:#fff;background:#153c4c;border-radius:50%;width:24px;text-align:center}
+#floorPlaces button[aria-pressed=true]{background:#fa664620;color:#9c3925}
+#floorPlaces button[aria-pressed=true] span{background:#db4a2a}
+#floorTip{padding:12px;background:#f2eee5;color:#4e5956;border-radius:7px}
+@media(max-width:670px) and (min-height:501px){
+ #map.floorGuide[open]{grid-template-rows:minmax(0,1fr) 195px}
+ #map.floorGuide aside{display:grid;grid-template-columns:1fr auto;grid-template-rows:36px 1fr;gap:6px 9px}
+ #map.floorGuide #mapScope{grid-area:1/2;z-index:1}
+ #floorPanel{display:grid;grid-area:1/1/3/3;grid-template-rows:36px auto 43px minmax(0,1fr);min-width:0;gap:4px}
+ #floorTabs{margin-right:108px}
+ #floorTabs button{height:34px;padding:0 5px}
+ #floorSummary{grid-row:2}
+ #floorTabs[hidden]+#floorSummary{grid-row:1;margin-right:104px}
+ #floorSummary #floorFacts{font-size:12px}
+ #floorFind{font-size:12px;height:28px;padding-inline:6px}
+ #floorPlaces{grid-row:3;flex-direction:row;overflow-y:hidden;scrollbar-width:none}
+ #floorPlaces button{padding-inline:5px}
+ #floorTip{grid-row:4;padding:5px 8px;overflow-y:auto}
+}
+@media(max-height:500px){
+ body.indoors:not(.shooting) #mini{display:block;top:49px;height:min(87px,calc(100dvh - 247px));min-height:45px;width:112px;left:0;bottom:auto}
+ body.indoors:not(.shooting) #miniCanvas{height:100%}
+ body.indoors:not(.shooting) #mini .detail{display:none}
+ #map.floorGuide aside{gap:5px;padding:7px 9px}
+ #floorPanel{gap:4px}
+ #floorTabs button,#mapScope{height:29px}
+ #floorPanel p{font-size:12px;line-height:1.4}
+ #floorPlaces button{height:32px}
+ #floorTip{padding:6px}
+}
+
+/* In-store directory. The map remains available below the product list
+   on phones. Keep the close button clear of the title and product art. */
+#findGoods{background:#185649;color:#fffcf2;font-size:13px;flex:none;height:34px;padding:0 11px}
+#findGoods:is(:hover,[aria-expanded=true]){background:#123d37}
+#marketPlan{
+ position:absolute;inset:0;padding:clamp(12px,2vw,26px);display:flex;flex-direction:column;
+ color:#f0f7f3;background:#122e36;container-type:inline-size
+}
+#marketHeader{display:flex;justify-content:space-between;align-items:center;gap:5px;flex:none}
+#marketHeader h3{font-size:clamp(15px,2.6cqw,23px);font-weight:650;letter-spacing:.025em;margin:0}
+#marketQuote{margin:4px 0 0;color:#b2d9cb;font-size:clamp(12px,2cqw,14px)}
+#marketBack{padding:0 11px;border:1px solid #78988e;border-radius:8px;height:36px;flex:none}
+#marketBack:is(:hover,:focus-visible){background:#28534f;outline-color:#ffcf61}
+#marketList{
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;align-content:start;
+ min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:3px 4px 9px;scrollbar-width:thin
+}
+#marketList h4{grid-column:1/-1;margin:clamp(7px,2dvh,23px) 0 0;display:flex;align-items:center;gap:13px;
+ font-size:14px;letter-spacing:.12em;font-weight:630;color:#bee2d4}
+#marketList h4:after{content:"";height:1px;background:#33545b;flex:1}
+#marketList button{background:#fffbee;color:#203a37;border-radius:9px;position:relative;
+ display:flex;flex-direction:column;gap:1px;padding:10px 5px 7px;height:clamp(96px,16.6dvh,159px)}
+#marketList button:enabled:is(:hover,:focus-visible){outline:3px solid #f9bd59;outline-offset:-2px;background:#fff1bd}
+#marketList button[aria-pressed=true]{background:#ffe2b0;outline:3px solid #ffa56c;outline-offset:-2px}
+#marketList button:disabled{opacity:.58;cursor:default}
+#marketList button b{position:absolute;right:4px;top:4px;line-height:20px;min-width:20px;padding:0 3px;
+ background:#1d6a5b;color:#fffbeb;border-radius:12px;font-size:11px}
+#marketList button[aria-pressed=true] b{background:#a73a1d}
+#marketList canvas{min-height:0;min-width:0;flex:1;width:78%;height:auto;object-fit:contain;
+ touch-action:pan-y;filter:drop-shadow(0 3px 2px #372b1322);margin-bottom:3px}
+#marketList strong{font-size:14px;font-weight:640}
+#marketList small{font-size:14px;color:#9a3f24;font-weight:680;font-variant-numeric:tabular-nums}
+@container (max-width:624px){
+ #marketList{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #marketList button{display:grid;grid-template-columns:32% minmax(0,1fr);grid-template-rows:repeat(2,1fr);
+   gap:0 5px;height:68px;text-align:left;padding:7px 6px;align-items:start}
+ #marketList canvas{grid-row:span 2;width:100%;height:100%;margin:0}
+ #marketList strong{font-size:13px;align-self:end}
+ #marketList small{font-size:13px}
+ #marketList button b{right:auto;left:3px;top:2px}
+}
+@container (max-width:343px){
+ #marketList{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #marketHeader h3{font-size:13px}
+ #marketBack{font-size:12px;height:32px;padding:0 6px}
+}
+@media(max-width:670px) and (min-height:501px){
+ #marketHeader{padding-left:43px}
+ #marketPlan{padding:10px 9px}
+ #findGoods{font-size:12px;padding-inline:7px;height:32px}
+ #floorPanel:has(#findGoods:not([hidden])){grid-template-rows:36px 43px minmax(0,1fr);gap:8px}
+ #floorPanel:has(#findGoods:not([hidden])) #floorPlaces{grid-row:2}
+ #floorPanel:has(#findGoods:not([hidden])) #floorTip{grid-row:3}
+}
+@media(max-height:500px){
+ #marketHeader h3{font-size:14px}
+ #marketPlan{padding:9px}
+ #marketList h4{font-size:12px;margin:3px 0 0}
+ #marketList button{height:58px}
+ #findGoods{font-size:12px;height:29px}
+}
+
+@media(max-width:670px) and (min-height:501px){
+ #map.floorGuide[open]:has(#marketPlan:not([hidden])){grid-template-rows:minmax(0,1fr) 56px}
+ #map.floorGuide:has(#marketPlan:not([hidden])) :is(#floorPlaces,#floorTip){display:none}
+ #map.floorGuide:has(#marketPlan:not([hidden])) #floorPanel{grid-template-rows:36px;gap:0}
+}
+@media(max-width:370px) and (min-height:501px){
+ #marketHeader h3{font-size:13px}
+ #marketQuote{font-size:11px}
+ #marketBack{padding:0 5px}
+ #marketList button{height:55px}
+}
+
+/* A whole seat is a target even on a 320px-wide phone. The two aisles
+   and door positions use the same orientation as the vacancy display. */
+#floorFacts.byClass{display:flex;flex:1;gap:4px;min-width:0}
+#floorFacts.byClass button{
+ flex:1;display:grid;justify-items:center;align-content:center;gap:0;padding:0 2px;
+ line-height:1.25;font-size:12px;height:41px;color:#1a4c53;border:1px solid #cee1dd;
+ background:#f2f8f5;border-radius:7px;font-variant-numeric:tabular-nums;transition:none
+}
+#floorFacts.byClass span{font-size:11px;color:#437569}
+#floorFacts.byClass button:is(:hover,[aria-expanded=true]){color:white;background:#225962}
+#floorFacts.byClass button:is(:hover,[aria-expanded=true]) span{color:#bff6df}
+#floorFacts.byClass+#floorFind{height:41px}
+#classPlan{
+ position:absolute;inset:0;container-type:size;display:grid;place-items:center;
+ background-color:#142e37;background-image:linear-gradient(#95c6c50a 1px,transparent 1px),
+ linear-gradient(90deg,#95c6c50a 1px,transparent 1px);background-size:28px 28px;color:#f8fbf8
+}
+#seatChart{
+ display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;
+ width:min(95cqw,680px);height:min(94cqh,520px);gap:clamp(7px,2cqh,17px)
+}
+#planHeader,#planFront,#planKey{display:flex;align-items:center;justify-content:space-between}
+#planHeader h3{font-size:clamp(14px,3cqw,21px);font-weight:680;letter-spacing:.018em}
+#planWing{min-height:35px;background:#245653;border:1px solid #538c7d;color:#e4fff8;font-weight:650;font-size:13px}
+#planHeader:has(#planWing:not([hidden])){gap:6px}
+#planHeader:has(#planWing:not([hidden])) h3{margin-right:auto;white-space:nowrap}
+@container (max-width:380px){
+ #planHeader:has(#planWing:not([hidden])) button{font-size:12px;white-space:nowrap;padding-inline:7px}
+ #planHeader:has(#planWing:not([hidden])) h3{font-size:13px;letter-spacing:0}
+}
+#planBack{font-size:13px;color:#baf0e4;background:#1d414b;height:35px;border:1px solid #45646a}
+#planFront,#planKey{color:#c0d5d4;font-size:clamp(11px,2.5cqw,14px)}
+#planFront strong{
+ text-align:center;color:#e5eeeb;width:45%;font-size:13px;padding:3px 0;
+ border-top:2px solid #7cccc3;background:linear-gradient(#7cccc31a,transparent);letter-spacing:.3em
+}
+#planChairs{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 2.4% repeat(3,minmax(0,1fr)) 2.4% repeat(3,minmax(0,1fr));
+ grid-template-rows:repeat(5,minmax(0,1fr));gap:clamp(5px,1.8cqh,14px) clamp(2px,.7cqw,6px)
+}
+#planChairs.pairs{
+ grid-template-columns:repeat(2,minmax(0,1fr)) 6% repeat(2,minmax(0,1fr)) 6% repeat(2,minmax(0,1fr));
+ grid-template-rows:repeat(4,minmax(0,1fr))
+}
+#planChairs button{
+ width:100%;height:100%;min-height:0;font-size:clamp(12px,3.8cqw,19px);padding:0;
+ font-variant-numeric:tabular-nums;font-weight:650;border:1px solid #80cbba;
+ border-radius:4px 4px 8px 8px;background:#c9ede2;color:#114c45;box-shadow:inset 0 -4px #86cabb
+}
+#planChairs .taken{cursor:default;color:#b7c4c7;background:#334852;border-color:#49606b;box-shadow:inset 0 -3px #263c46}
+#planChairs .bag{color:#543904;background:#ffda83;border-color:#ffdda9;box-shadow:inset 0 -4px #c28a37}
+#planChairs [aria-pressed=true]{color:#4a1e14;background:#ff987c;border-color:#fff9ec;box-shadow:inset 0 -4px #df6341}
+#planChairs.tables{
+ --table:clamp(4px,1.8cqh,10px);--gx:clamp(2px,.72cqw,7px);--gy:clamp(3px,1.25cqh,8px);
+ grid-template-columns:repeat(3,minmax(0,1fr) minmax(0,1fr) 2%) repeat(2,minmax(0,1fr));
+ grid-template-rows:repeat(3,minmax(0,1fr) var(--table) minmax(0,1fr));gap:var(--gy) var(--gx)
+}
+#planChairs.tables.stools{grid-template-rows:repeat(3,minmax(0,1fr) var(--table) minmax(0,1fr)) minmax(0,1fr)}
+#planChairs.tables button{
+ position:relative;font-size:clamp(11px,3.4cqw,16px);letter-spacing:-.02em;line-height:1;white-space:nowrap
+}
+#planChairs.tables span{
+ pointer-events:none;border-radius:3px;
+ background:linear-gradient(#e7c28c,#c69c68 65%,#9f7951 70%)
+}
+#planChairs.stools button:nth-last-child(-n+4){border-radius:20px}
+@container (max-height:320px){
+ #seatChart:has(.tables){height:97cqh;gap:4px;grid-template-rows:43px minmax(0,1fr) auto}
+ #seatChart:has(.tables) #planFront{display:none}
+ #planChairs.tables{--gy:2px;--table:4px}
+}
+#classPlan button:is(:enabled:hover,:focus-visible){outline:2px solid #fff;outline-offset:1px}
+#planKey{justify-content:flex-start;gap:4%}
+#planKey span:last-child{margin-left:auto}
+#planKey span:not(:last-child)::before{
+ content:"";display:inline-block;margin-right:5px;width:9px;height:9px;border-radius:2px;
+ background:#c9ede2;box-shadow:inset 0 0 0 1px #ffffff45
+}
+#planKey span:nth-child(2)::before{background:#425b66}
+#planKey #planBag::before{background:#ffda83}
+#planKey #planMarked::before{background:#ff987c}
+@media(max-width:670px) and (min-height:501px){
+ #planHeader{padding-left:48px}
+ #floorFacts.byClass button,#floorFacts.byClass+#floorFind{height:35px}
+ #floorFacts.byClass button{gap:0;border-radius:6px}
+ #floorFacts.byClass span{font-size:11px}
+}
+@container (max-height:360px){
+ #planBack{height:30px;font-size:12px}
+ #planHeader h3{font-size:15px}
+ #planChairs button{font-size:14px}
+ #planFront,#planKey,#planFront strong{font-size:12px}
+}
+
+/* The notebook stays in the 3D scene. Keep the actions below the page. */
+.studySeat { --seat-gap:min(174px,32vw); --study-base:max(17px,env(safe-area-inset-bottom)) }
+.studySeat #look { bottom:calc(var(--study-base) + 48px) }
+/* Put seated dialogue below the speaker's face and above the available keys. */
+@media (min-width:671px) and (min-height:511px) and (pointer:fine) {
+  .seated :is(#interiorToast[data-group=partner],#notices:has([data-group=partner])) {
+    top:auto;bottom:max(184px,calc(19% + 57px))
+  }
+  .studySeat :is(#interiorToast[data-group=partner],#notices:has([data-group=partner])) {
+    bottom:calc(var(--study-base) + 54px)
+  }
+}
+@media (min-width:671px) and (max-width:1060px) and (min-height:501px) and (pointer:fine) {
+  .studySeat:not(.shooting) #mini { bottom:62px }
+  .studySeat.openWorld.shooting #mini { bottom:148px }
+  .studySeat #playerBars,.studySeat #tools { bottom:72px }
+}
+@media (max-height:510px),(max-width:670px),(pointer:coarse) {
+  .studySeat :is(#notices,#interiorToast),.studySeat #warning:not(:empty) { top:auto;bottom:calc(var(--study-base) + 54px) }
+}
+.studySeat #interiorPractice,.studySeat #interiorExtra,
+.studySeat #interiorPrompt,.studySeat #worldHUD #interact {
+  bottom:var(--study-base);min-height:43px;height:auto;font-size:14px;
+  width:min(163px,31vw);padding:5px 7px;line-height:1.23;text-align:center;
+  justify-content:center;box-sizing:border-box;
+}
+.studySeat #interiorPractice { left:calc(50% - var(--seat-gap)) }
+.studySeat #interiorExtra { left:50% }
+.studySeat #interiorPrompt,.studySeat #worldHUD #interact { left:calc(50% + var(--seat-gap)) }
+.projectionSeat #interiorExtra { left:calc(50% - var(--seat-gap)*.5) }
+.projectionSeat #interiorPrompt,.projectionSeat #worldHUD #interact { left:calc(50% + var(--seat-gap)*.5) }
+.studySeat #interiorPractice,.practicing #interiorPrompt { border-bottom:2px solid #f7ce68 }
+.practicing :is(#mini,#look,#warning,#objective,#pulse,#tools,#hint,#routeBox,#notices,#interiorToast,#playerBars,#bagBtn,#changeLog,#mobileSpeed,.credit) { visibility:hidden }
+.practicing #scene { cursor:pointer }
+@media (max-height:510px),(max-width:670px),(pointer:coarse) {
+  .studySeat { --seat-gap:min(135px,32.5vw) }
+  .studySeat.practicing { --study-base:max(7px,env(safe-area-inset-bottom)) }
+  .studySeat #interiorPractice,.studySeat #interiorExtra,
+  .studySeat #interiorPrompt,.studySeat #worldHUD #interact {
+    width:min(127px,31vw);padding:5px 3px;min-height:42px;font-size:13px
+  }
+  .studySeat :is(#interiorPractice,#interiorExtra,#interiorPrompt) kbd,.studySeat #worldHUD #interact kbd { display:none }
+}
+@media (max-width:365px) {
+  .studySeat :is(#interiorPractice,#interiorExtra,#interiorPrompt),.studySeat #worldHUD #interact { font-size:12px }
+}
+
+/* Single-player field album. The full frame stays visible in both orientations. */
+.connected #hub #travelAlbum{display:none}
+#album{width:min(660px,94vw);padding:18px 20px;margin:auto;max-height:93dvh;overflow:auto;color:#233437;background:#f7f4ec}
+#album h2{margin:0;font-size:20px}
+#album .row{margin:0 0 12px}
+#albumCount{margin-left:10px;font-variant-numeric:tabular-nums;color:#675d55}
+#album .close{height:32px;margin-left:auto;font-size:24px;padding:0 9px}
+#albumMat{background:#fffdfa;border:1px solid #dfdacf;margin:0;padding:8px;box-shadow:0 4px 10px #4b443510}
+#albumPrint{display:block;width:100%;height:min(43dvh,346px);object-fit:contain;background:#ece8de}
+#albumMat figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 4px 2px}
+#albumTime{font-variant-numeric:tabular-nums;font-size:14px;color:#832633;white-space:nowrap}
+#albumEmpty{padding:34px 0 38px;text-align:center;background:#eae7dc}
+#albumEmpty svg{margin:auto;color:#94333b;width:42px;height:42px;stroke-width:1.4}
+#albumEmpty p{font-size:19px;font-weight:650;margin:12px 0 6px}
+#albumEmpty span{font-size:14px;color:#595957}
+#negatives{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:14px 0}
+#negatives:empty{display:none}
+#negatives button{position:relative;padding:1px;width:100%;height:auto;aspect-ratio:1.25;border:2px solid transparent;border-radius:4px;background:none}
+#negatives button[aria-pressed=true]{border-color:#8b2b31}
+#negatives button img{object-fit:cover;display:block;width:100%;height:100%;border-radius:1px}
+#negatives button.featured::after{content:"";position:absolute;right:5px;top:5px;width:8px;height:8px;border-radius:100%;background:#fff1b5;box-shadow:0 0 0 1.5px #793230}
+#albumTools{display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}
+#albumTools :is(a,button){display:flex;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#273a3c;background:#e7e5db;border:0;border-radius:8px;min-height:40px;font-size:15px;padding:0 14px;cursor:pointer}
+#albumTools #shutter{background:#1e4c49;color:white}
+#albumTools #hangPrint{background:#8a2936;color:white}
+#albumTools #discardPrint{margin-left:auto;color:#892939}
+#albumTools button:hover,#albumTools a:hover{filter:brightness(.94)}
+#albumTools button:disabled{opacity:.57;cursor:default}
+#albumState{font-size:14px;color:#852736;line-height:1.5;margin:12px 0 2px}
+#album small{font-size:12px;line-height:1.5;display:block;color:#5a5d5c}
+@media(max-width:520px){
+ #album{padding:12px}
+ #albumTools{gap:6px}
+ #albumTools :is(button,a){font-size:14px;padding:0 9px}
+ #negatives{grid-template-columns:repeat(5,1fr);gap:3px;margin:9px 0}
+ #negatives button{aspect-ratio:1.45}
+ #albumMat figcaption{font-size:14px}
+}
+@media(max-height:550px) and (min-width:600px){
+ #album[open]{display:grid;grid-template-columns:1.65fr 1fr;gap:9px 15px;padding:12px 16px}
+ #album .row{grid-column:1/-1;margin:0}
+ #albumMat,#albumEmpty{grid-row:2/6}
+ #albumPrint{height:51dvh;max-height:280px}
+ #albumTools{display:grid;grid-template-columns:1fr 1.3fr;margin:0;gap:5px}
+ #albumTools :is(button,a){font-size:13px;padding:0 6px;min-height:34px}
+ #albumTools #discardPrint{margin:0}
+ #negatives{grid-template-columns:repeat(4,1fr);margin:0}
+ #negatives button{max-height:38px}
+ #albumState{margin:0;font-size:13px}
+}
+
+/* The glass itself, including reflections and writing, is rendered by WebGL. */
+.writingBoard > :not(#scene,#boardDesk){visibility:hidden!important}
+#boardDesk{position:fixed;inset:0;background:none;border:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border-radius:0;box-shadow:none;overflow:hidden;overscroll-behavior:none;touch-action:none;color:#203638}
+#boardDesk::backdrop{background:none;backdrop-filter:none}
+#inkPanel{position:absolute;touch-action:none;box-shadow:0 0 0 200vmax #07171994,inset 0 0 0 1px #eaffe779;cursor:crosshair}
+#inkNib{display:block;position:absolute;transform:translate(-50%,-50%);border-radius:50%;outline:1px solid #ffffff96;pointer-events:none}
+#inkTop,#inkTray{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap}
+#inkTop{top:max(12px,env(safe-area-inset-top));color:white;min-height:34px;pointer-events:none}
+#boardTitle{display:flex;align-items:center;gap:10px;margin:0;font-size:15px;letter-spacing:.04em;text-shadow:0 1px 5px #142523ab}
+#boardTitle span{font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:.05em;border-right:1px solid #ffffff87;padding:0 11px 0 0}
+#inkNote{font-size:13px;text-shadow:0 1px 6px #071f21}
+#inkFocus{display:none;pointer-events:auto}
+#inkFocus button{font-size:13px;background:#203438ce;color:#fff;border-radius:5px;padding:0 13px;height:36px}
+#inkFocus [aria-pressed=true]{background:#f8f5ed;color:#223632}
+#inkTray{bottom:max(15px,env(safe-area-inset-bottom));background:#faf8effa;border:1px solid #fff;box-shadow:0 7px 27px #15241c35;padding:6px;border-radius:16px;gap:0}
+.inkSet{display:flex;gap:3px;align-items:center}
+#inkPens{border-right:1px solid #c9cfca;margin-right:7px;padding-right:7px}
+#inkTray button{min-width:41px;height:42px;padding:0 9px;border-radius:9px}
+#inkTray button:disabled{opacity:.38;cursor:default}
+#inkTray button:focus-visible,#inkFocus button:focus-visible{outline-offset:-2px;outline-width:2px}
+#inkTray button:hover:enabled{background:#d6e3dda8}
+#inkTray [data-pen] i{display:block;background:var(--ink);width:21px;height:21px;border-radius:50%}
+#inkTray [data-pen][aria-pressed=true] i{box-shadow:0 0 0 3px #faf8ef,0 0 0 5px var(--ink)}
+#inkWidth i{border-radius:50%;background:currentColor}
+#inkTray #inkWidth{width:66px}
+#inkTray #inkRub[aria-pressed=true]{background:#aac7bb;color:#132f25}
+#inkTray #inkClear{color:#952938;min-width:63px}
+#inkTray #inkClear:disabled{color:#4e5554}
+#inkTray #inkDone{background:#22625a;color:#fff;padding:0 16px}
+#inkTray #inkDone:hover{background:#194942}
+#inkDone kbd{color:inherit;background:#ffffff22;box-shadow:none;border:1px solid #ffffff4d}
+#boardDesk.isStarting :is(#inkPanel,#inkTray,#inkTop){visibility:hidden}
+@media(max-aspect-ratio:4/5){
+ #inkTop{flex-wrap:wrap;row-gap:8px;width:100%}
+ #inkFocus{display:flex;gap:4px}
+ #inkNote{flex-basis:100%;text-align:center}
+}
+@media(max-width:599px){
+ #inkTray{flex-direction:column;gap:3px}
+ #inkPens{border:0;margin:0;padding:0}
+ #inkTray #inkWidth{width:55px;gap:5px;padding:0 4px}
+ #inkTray #inkDone{min-width:90px}
+ #inkTray button{min-width:39px;height:40px}
+ .inkSet{gap:2px}
+ #inkDone kbd{display:none}
+ #boardTitle{font-size:13px;gap:6px}
+ #boardTitle span{font-size:13px;padding-right:6px}
+ #inkFocus button{padding:0 10px}
+}
+@media(max-height:455px){
+ #inkTop{top:max(3px,env(safe-area-inset-top));min-height:25px}
+ #inkTray{bottom:max(4px,env(safe-area-inset-bottom));padding:3px}
+ #inkTray button{height:35px}
+}
+@media(max-height:455px) and (min-width:500px){
+ #inkTray{flex-direction:row}
+ #inkTray #inkDone{min-width:56px;padding:0 8px}
+ #inkDone kbd{display:none}
+}
+@media(max-width:380px) and (min-aspect-ratio:4/5){
+ #inkNote{display:none}
+}
+
+/* A physical label can fill most of a narrow screen. Keep the choice
+   to inspect, replace or buy below the product on touch and keyboard. */
+.readingPack :is(#mini,#tools,#routeBox,#hint,#objective,#playerBars,#notices,#interiorToast,#warning,#bagBtn,#pulse,#changeLog,.credit,#mobileSpeed,.mobile) {
+  visibility:hidden
+}
+.readingPack :is(#interiorPrompt,#interiorExtra,#interiorPractice),.readingPack #worldHUD #interact {
+  bottom:max(12px,env(safe-area-inset-bottom));left:50%;height:auto;min-height:43px;
+  padding:5px 7px;line-height:1.23;width:min(30vw,161px);font-size:14px;box-sizing:border-box;
+  justify-content:center;gap:4px
+}
+.readingPack.inspecting #interiorExtra { left:50%;bottom:max(12px,env(safe-area-inset-bottom)) }
+.readingPack #interiorPractice { left:calc(50% - min(32vw,174px)) }
+.readingPack #interiorPrompt,.readingPack #worldHUD #interact {
+  left:calc(50% + min(32vw,174px));border-bottom:2px solid var(--gold)
+}
+.readingPack #scene { cursor:grab }
+@media(max-width:485px) and (min-height:511px){
+ .atStore:not(.inspecting) #interiorPrompt,.atStore:not(.inspecting) #worldHUD #interact {
+   bottom:max(25vh,calc(184px + env(safe-area-inset-bottom)));min-height:40px;padding:0 9px
+ }
+ .atStore:not(.inspecting) #interiorExtra {
+   bottom:max(16vh,calc(136px + env(safe-area-inset-bottom)));min-height:40px;width:max-content;max-width:calc(100vw - 154px);
+   padding:0 6px;font-size:12px;line-height:1.32
+ }
+ .atStore:not(.inspecting) .mobile :is(#action,#extra){padding-inline:10px}
+ .atStore:not(.inspecting) .mobile #action,.atStore.openWorld.shooting:not(.battleDriving) .mobile #action{right:5px}
+ .atStore:not(.inspecting) .mobile #extra,.atStore.openWorld.shooting:not(.battleDriving) .mobile #extra{left:5px}
+}
+.readingPack #scene:active { cursor:grabbing }
+@media (pointer:coarse),(max-width:650px),(max-height:510px) {
+  .readingPack.inspecting #interiorExtra,
+  .readingPack :is(#interiorPrompt,#interiorExtra,#interiorPractice),.readingPack #worldHUD #interact {
+    min-height:40px;bottom:max(6px,env(safe-area-inset-bottom));padding:5px 3px;
+    font-size:clamp(11px,3.3vw,13px)
+  }
+  .readingPack :is(#interiorPrompt,#interiorExtra,#interiorPractice,#interact) kbd { display:none }
+}
