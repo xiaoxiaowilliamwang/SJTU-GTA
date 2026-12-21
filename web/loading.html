@@ -1,0 +1,17 @@
+<div id="loading">
+  <div class="welcome">
+    <strong>交大 GTA</strong>
+    <progress id="bar" max="1" aria-label="场景加载进度"></progress>
+    <span id="message" role="status">正在准备校园地图…</span>
+    <a href="https://github.com/xiaoxiaowilliamwang/SJTU-GTA" target="_blank" rel="noopener">查看项目源码 ↗</a>
+    <noscript>请启用 JavaScript 和 WebGL 2。</noscript>
+  </div>
+</div>
+<a id="retryMesh" hidden href="">部分模型未加载，点击重试</a>
+<script>
+window.addEventListener('error',function(event){
+ if(event.target instanceof HTMLScriptElement){
+  document.getElementById('message').textContent='资源加载失败，请检查网络后重试。';
+ }
+},true);
+</script>

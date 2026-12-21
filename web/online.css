@@ -1,0 +1,6 @@
+#loading{background:linear-gradient(155deg,#eff3e8,#e3eceb);color:#153e3e;z-index:1000}
+.welcome{display:grid;justify-items:center;gap:14px}
+.welcome strong{font:600 clamp(20px,4vw,32px)/1.4 "Songti SC","STSong",serif;letter-spacing:.08em}
+.welcome progress{width:100%;max-width:310px;height:5px;accent-color:#18655e;margin-top:6px}
+.welcome a{margin-top:14px;color:#325b58;font-size:13px;text-underline-offset:4px}
+#retryMesh{position:fixed;z-index:300;top:22%;left:50%;transform:translateX(-50%);border-radius:10px;padding:12px 16px;color:white;background:#763333}

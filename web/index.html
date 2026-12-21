@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d2d30">
+<title>交大 GTA · 闵行校区</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body class="atMenu">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute">
+<defs>
+<symbol id="i-walk" viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="m5 13 1-4 6-2 4 5 4 1M13 9l-2 6 5 3 1 4M10 16l-2 4-4 2"/></symbol>
+<symbol id="i-bike" viewBox="0 0 24 24"><circle cx="5" cy="16" r="4"/><circle cx="19" cy="16" r="4"/><path d="M6 6h4M8 6l4 10H5l4-7h7l-4 7M19 16 14 4h4"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="m4 10 1.8-4.8A2 2 0 0 1 7.7 4h8.6a2 2 0 0 1 1.9 1.2L20 10M2 9l2 1m16 0 2-1M3 17v2a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-2m12 0v2a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-2M3 17h18v-5l-1-2H4l-1 2zM6 13.5h2m8 0h2"/></symbol>
+<symbol id="i-speed" viewBox="0 0 24 24"><path d="M3.6 18a10 10 0 1 1 16.8 0ZM12 15l4.4-6.1M6 12H5m7-6v1m6 5h1"/><circle cx="12" cy="15" r="1"/></symbol>
+<symbol id="i-fly" viewBox="0 0 24 24"><path d="M2 9h20M5 9v5l7 1 7-1V9M2 5h6M16 5h6M5 5v4m14-4v4M9 15v3h6v-3"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="i-rain" viewBox="0 0 24 24"><path d="M5 14A4 4 0 0 1 6 6a6 6 0 0 1 12 2 3 3 0 0 1 0 6H5ZM7 17l-1 3m6-3-1 3m6-3-1 3"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M11 3A9 9 0 1 0 21 14 9 9 0 0 1 11 3Z"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M2 5l7-2 6 3 7-2v15l-7 2-6-3-7 2ZM9 3v15m6-12v15"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12 2 21 22l-9-5-9 5Z" fill="currentColor"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M9 4h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3Z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="i-room" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1M16 5a3.5 3.5 0 0 1 0 6.7M18 14a5 5 0 0 1 4 5v1"/></symbol>
+</defs></svg>
+<canvas id="scene" aria-label="上海交通大学闵行校区三维场景"></canvas>
+<section id="frontMenu" aria-label="游戏主菜单">
+ <header>
+  <div class="brand">
+   <h1>交大<span> GTA</span></h1>
+   <div lang="en">SJTU <i></i> MINHANG</div>
+  </div>
+  <nav aria-label="菜单选项">
+   <button data-settings><svg viewBox="0 0 24 24"><path d="M4 7h8m4 0h4M4 17h4m4 0h8"/><circle cx="14" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg>游戏设置</button>
+   <button data-help aria-haspopup="dialog" aria-controls="help"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.5m3.5 0h.5m3.5 0h.5m3.5 0h.5M6 12h.5m3.5 0h.5m3.5 0h.5m3.5 0h.5M8 15h8"/></svg>操作说明</button>
+   <button id="aboutBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3h.01"/></svg>关于游戏</button>
+  </nav>
+ </header>
+ <div id="modes" role="group" aria-label="选择模式">
+  <button data-game="world" class="picked">
+   <img src="world.webp" alt="">
+   <span class="coverText"><span lang="en">OPEN WORLD</span><strong>剧情模式</strong>
+    <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M4 16h23m-9-9 9 9-9 9"/></svg>
+    <span>从一餐出发，追回失物，探索校园。</span>
+   </span>
+  </button>
+  <button data-game="multi">
+   <img src="multi.webp" alt="">
+   <span class="coverText"><span lang="en">MULTIPLAYER</span><strong>联机对战</strong>
+    <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M4 16h23m-9-9 9 9-9 9"/></svg>
+    <span>与好友并肩作战，展开校园竞技。</span>
+   </span>
+  </button>
+ </div>
+ <footer>
+  <div class="keyGuide"><kbd>←</kbd><kbd>→</kbd> 选择模式 <kbd>Enter</kbd> 确认</div>
+  <div class="location"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>上海交通大学 · 闵行校区</div>
+  <button id="frontSound" aria-label="切换音乐"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="muted" d="m16 10 5 5m0-5-5 5"/><path class="waves" d="M16 9a4.5 4.5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/></svg><span>背景音乐</span></button>
+ </footer>
+</section>
+<dialog class="gamePanel" id="worldMenu" aria-labelledby="worldTitle" aria-describedby="savePlace saveSky saveQuest saveSummary">
+ <div class="row"><h2 id="worldTitle">剧情模式</h2><button class="close" aria-label="返回主菜单">×</button></div>
+ <div id="saveArea">
+  <canvas width="388" height="260" id="saveMap" aria-hidden="true"></canvas>
+  <div>
+   <div class="skyLine"><svg aria-hidden="true"><use id="saveIcon" href="#i-sun"/></svg><span id="saveSky"></span></div>
+   <strong id="savePlace"></strong>
+   <span id="saveQuest"></span>
+  </div>
+ </div>
+ <p id="saveSummary"></p>
+ <button id="continueGame">继续游戏</button>
+ <button id="newGame">新游戏</button>
+ <button class="close">返回主菜单</button>
+</dialog>
+<dialog id="confirmNew" class="gamePanel" aria-labelledby="confirmTitle">
+ <h2 id="confirmTitle">覆盖当前存档？</h2>
+ <p>开始新游戏将清除之前的单人进度。</p>
+ <button class="close" autofocus>取消</button><button id="overwriteGame">覆盖并开始</button>
+</dialog>
+<dialog id="pauseMenu" class="gamePanel" aria-labelledby="pauseTitle">
+ <h2 id="pauseTitle">游戏暂停</h2>
+ <button class="close" id="resumeGame">继续游戏 <kbd>Esc</kbd></button>
+ <button id="manageBattleRoom" hidden>对战大厅</button>
+ <button data-settings>游戏设置</button>
+ <button data-help aria-haspopup="dialog" aria-controls="help">操作说明</button>
+ <button data-album id="pauseAlbum" hidden>校园相册</button>
+ <button id="saveGame">保存游戏</button>
+ <button id="returnHome">返回主菜单</button>
+ <div id="pauseNotice" role="status"></div>
+</dialog>
+<dialog id="aboutGame" class="gamePanel">
+ <div class="row"><h2>交大 GTA</h2><button class="close" aria-label="关闭">×</button></div>
+ <p>以上海交通大学闵行校区为原型的独立开源游戏。这里的校园帮派、角色、任务与随机事件均为虚构。</p>
+ <p>场景由校园地理数据与手工建模生成。地图数据 © OpenStreetMap contributors。背景音乐《湖畔慢行》。</p>
+ <a href="https://github.com/xiaoxiaowilliamwang/SJTU-GTA" target="_blank" rel="noopener">项目源码与素材说明 ↗</a>
+</dialog>
+<button id="menuBtn" class="panel" aria-haspopup="dialog" aria-controls="hub" title="打开菜单（Tab）"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg><b id="modeLabel">交大 GTA</b><small id="onlineCount" hidden></small></button>
+<dialog id="hub" aria-labelledby="hubTitle">
+ <div class="row"><h2 id="hubTitle">游戏菜单</h2><button class="close" aria-label="关闭菜单">×</button></div>
+ <button id="roomBtn" aria-keyshortcuts="L" aria-haspopup="dialog" aria-controls="room"><svg><use href="#i-room"/></svg><span>好友同行</span><kbd>L</kbd></button>
+ <div id="travelMenu"><div class="modes" role="group" aria-label="移动方式和速度">
+  <button data-mode="walk" title="步行 1"><svg><use href="#i-walk"/></svg>步行</button>
+  <button data-mode="bike" title="骑行 2"><svg><use href="#i-bike"/></svg>骑行</button>
+  <button data-mode="fly" title="飞行 3"><svg><use href="#i-fly"/></svg>飞行</button>
+  <button data-mode="car" title="靠近车辆上车（4）"><svg><use href="#i-car"/></svg>汽车</button>
+  <button id="speedBtn" type="button" aria-label="调节移动速度" title="调节速度（− / +）" aria-controls="pacePanel" aria-expanded="false"><svg><use href="#i-speed"/></svg><span id="paceLabel">1×</span><span class="caret"></span></button>
+  <section id="pacePanel" aria-label="移动速度" hidden>
+    <div class="row"><h3 id="paceTitle">步行速度</h3><button id="paceReset" type="button">恢复默认</button></div>
+    <div class="row paceRow"><output id="paceValue" for="pace">1×</output><span id="paceInfo"></span></div>
+    <div class="paceTrack"><button id="slower" type="button" aria-label="降低速度">−</button><input id="pace" type="range" min="0.25" max="3" step="0.05" value="1" aria-labelledby="paceTitle"><button id="faster" type="button" aria-label="提高速度">＋</button></div>
+    <div class="row paceSteps"><button data-rate="0.5">0.5×</button><button data-rate="1">1×</button><button data-rate="1.5">1.5×</button><button data-rate="2">2×</button><button data-rate="3">3×</button><button data-rate="10" data-unit="kmh" aria-label="10 km/h" hidden>10</button><button data-rate="20" data-unit="kmh" aria-label="20 km/h" hidden>20</button><button data-rate="30" data-unit="kmh" aria-label="30 km/h" hidden>30</button><button data-rate="45" data-unit="kmh" aria-label="45 km/h" hidden>45</button><button data-rate="60" data-unit="kmh" aria-label="60 km/h" hidden>60</button><button data-rate="90" data-unit="kmh" aria-label="90 km/h" hidden>90</button></div>
+    <small>各模式单独记忆，自动跟随同步调速。</small>
+  </section>
+</div>
+
+ <div class="choices">
+ <button id="tourBtn" title="地标直达 G" aria-haspopup="dialog" aria-controls="tour"><svg><use href="#i-map"/></svg>地标直达 <kbd>G</kbd></button><button id="searchBtn" title="搜索地点 M"><svg><use href="#i-search"/></svg>校园地图 <kbd>M</kbd></button>
+ </div></div>
+ <div id="combatTips">步行对战按 1–3 切换装备，按 R 换弹。靠近地图上标记的车辆，按 E 上下车。按 M 查看对战地图。</div>
+ <label id="volumeRow">总音量 <input id="volume" type="range" min="0" max="100" value="75"><output id="volumeValue" for="volume">75%</output></label>
+ <div id="quality" role="radiogroup" aria-labelledby="qualityTitle" aria-describedby="qualityHint">
+  <div class="row"><h3 id="qualityTitle">画质</h3><small id="qualityHint" aria-live="polite"></small></div>
+  <label><input type="radio" name="quality" value="auto" checked><span>自动</span></label>
+  <label><input type="radio" name="quality" value="low"><span>流畅</span></label>
+  <label><input type="radio" name="quality" value="mid"><span>均衡</span></label>
+  <label><input type="radio" name="quality" value="high"><span>高清</span></label>
+ </div>
+ <div class="choices">
+ <button id="weather" aria-label="光照与天气" title="光照与天气"><svg><use id="weatherIcon" href="#i-sun"/></svg>光照与天气</button><button id="musicBtn" type="button" aria-label="背景音乐" aria-pressed="false" aria-keyshortcuts="B" title="开启背景音乐（B）">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+      <path class="muted" d="m16 10 5 5m0-5-5 5"/>
+      <path class="waves" d="M16 9a4.5 4.5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/>
+    </svg>
+  背景音乐</button><button id="pulseSound" aria-label="射击音效" title="射击音效" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 9a4.5 4.5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/></svg>对战音效</button><button id="helpBtn" data-help aria-haspopup="dialog" aria-controls="help">操作说明</button>
+ <button id="ambience" aria-pressed="true">环境音效 · 开</button>
+ <button id="overview">校园全景</button><button data-album id="travelAlbum" aria-haspopup="dialog" aria-controls="album"><svg><use href="#i-camera"/></svg>校园相册</button><button id="full" title="全屏"><svg><use href="#i-expand"/></svg>全屏</button>
+ </div>
+ <section id="settings" hidden>
+<h3>光照</h3><div id="times"></div>
+<label>阴雨天气 <input id="rain" type="checkbox"></label>
+</section>
+<button id="pauseBtn"><span>暂停菜单</span> <kbd>Esc</kbd></button>
+</dialog>
+<dialog id="messageDesk" aria-labelledby="messageTitle" aria-describedby="memoStorage">
+ <header>
+  <div><small id="memoIndex"></small><h2 id="messageTitle"></h2></div>
+  <button id="memoClose" aria-label="离开留言板">×</button>
+ </header>
+ <div id="memoRead">
+  <div class="memoRow">
+   <button id="memoPrev" aria-label="上一张" aria-keyshortcuts="ArrowLeft">‹</button>
+   <canvas id="memoCard" width="500" height="452" role="img"></canvas>
+   <button id="memoNext" aria-label="下一张" aria-keyshortcuts="ArrowRight">›</button>
+  </div>
+  <div id="memoPosition" aria-live="polite"></div>
+  <div class="memoButtons">
+   <button id="memoMark"></button>
+   <button id="memoNew" class="primary"></button>
+  </div>
+ </div>
+ <form id="memoEdit" hidden>
+  <div id="memoPaper">
+   <textarea id="memoText" rows="4" maxlength="140" aria-label="便签内容" placeholder="写下想留在这里的一句话…" autocomplete="off" spellcheck="false"></textarea>
+   <span id="memoCount" aria-live="polite"></span>
+  </div>
+  <div id="memoColors" role="group" aria-label="便签纸颜色"></div>
+  <div class="memoButtons">
+   <button id="memoBack" type="button">翻看留言</button>
+   <button id="memoErase" type="button">取下</button>
+   <button id="memoPost" class="primary" type="submit">贴上墙</button>
+  </div>
+ </form>
+ <p id="memoStorage"></p>
+</dialog>
+<dialog id="boardDesk" aria-labelledby="boardTitle" aria-describedby="inkNote">
+ <div id="inkPanel" aria-label="拖动鼠标或手指在玻璃上写画" role="img"><i id="inkNib" hidden></i></div>
+ <div id="inkTop">
+  <h2 id="boardTitle"><span>2-201</span>玻璃书写板</h2>
+  <div id="inkFocus" role="group" aria-label="放大书写区域">
+   <button data-side="-1">左侧</button>
+   <button data-side="0" aria-pressed="true">整板</button>
+   <button data-side="1">右侧</button>
+  </div>
+  <span id="inkNote" role="status"></span>
+ </div>
+ <div id="inkTray" role="group" aria-label="白板工具">
+  <div class="inkSet" id="inkPens">
+   <button data-pen="0" aria-keyshortcuts="1" aria-label="黑笔" title="黑笔 (1)"><i></i></button>
+   <button data-pen="1" aria-keyshortcuts="2" aria-label="蓝笔" title="蓝笔 (2)"><i></i></button>
+   <button data-pen="2" aria-keyshortcuts="3" aria-label="红笔" title="红笔 (3)"><i></i></button>
+   <button data-pen="3" aria-keyshortcuts="4" aria-label="绿笔" title="绿笔 (4)"><i></i></button>
+   <button id="inkWidth" aria-keyshortcuts="C"><i></i><span></span></button>
+   <button id="inkRub" aria-keyshortcuts="X" title="板擦 (X)" aria-label="板擦"><svg viewBox="0 0 24 24"><path d="M3 14 14 3q1-1 2 0l5 5q1 1 0 2L10 21H8l-5-5q-1-1 0-2ZM8 9l7 7M7 21h15"/></svg></button>
+  </div>
+  <div class="inkSet">
+   <button id="inkUndo" aria-label="撤销" title="撤销 (Z)" aria-keyshortcuts="Z"><svg viewBox="0 0 24 24"><path d="m9 4-6 6 6 6M3 10h11a6 6 0 0 1 0 12h-2"/></svg></button>
+   <button id="inkRedo" aria-label="重做" title="重做 (Y)" aria-keyshortcuts="Y"><svg viewBox="0 0 24 24"><path d="m15 4 6 6-6 6m6-6H10a6 6 0 0 0 0 12h2"/></svg></button>
+   <button id="inkClear">清空</button>
+   <button id="inkDone" aria-keyshortcuts="E Escape">完成<kbd>E</kbd></button>
+  </div>
+ </div>
+</dialog>
+<dialog id="album" aria-labelledby="albumTitle">
+ <div class="row">
+  <h2 id="albumTitle">校园相册</h2>
+  <span id="albumCount"></span>
+  <button class="close" aria-label="收起相册">×</button>
+ </div>
+ <figure id="albumMat" hidden>
+  <img id="albumPrint" alt="">
+  <figcaption><b id="albumPlace"></b><span id="albumTime"></span></figcaption>
+ </figure>
+ <div id="albumEmpty">
+  <svg viewBox="0 0 24 24"><use href="#i-camera"/></svg>
+  <p>把路过的风景带回东中院</p>
+  <span>对准想留住的画面，按 K 或点「拍照」。</span>
+ </div>
+ <nav id="negatives" aria-label="选择照片"></nav>
+ <div id="albumTools">
+  <button id="shutter" aria-keyshortcuts="K"><svg><use href="#i-camera"/></svg>拍照</button>
+  <button id="hangPrint">上墙展出</button>
+  <a id="exportPrint" download>下载</a>
+  <button id="discardPrint">删除</button>
+ </div>
+ <p id="albumState" role="status"></p>
+ <small>展墙在东中院二楼观景窗旁。照片仅保存在本机当前浏览器。</small>
+</dialog>
+<div id="hud">
+<div id="routeBox" class="panel" hidden><svg id="pointer"><use href="#i-arrow"/></svg><div><strong id="destination"></strong><small id="eta"></small></div><button id="follow" hidden aria-pressed="false" title="沿路线自动行进，按 P 切换">自动跟随</button><button id="cancel" title="结束导航">×</button></div>
+<button id="mini" class="panel" aria-label="打开地图" aria-keyshortcuts="M" aria-controls="map" aria-haspopup="dialog" aria-expanded="false"><canvas id="miniCanvas"></canvas><span class="north">N</span><kbd class="miniShortcut" aria-hidden="true">M</kbd><span class="detail"><svg><use href="#i-map"/></svg><b id="near">闵行校区</b><kbd>M</kbd></span></button>
+<div id="mobileSpeed" class="panel" hidden></div>
+<button id="tourVehicle" class="panel" type="button" aria-keyshortcuts="E" hidden><span id="tourVehicleLabel">上车</span><kbd>E</kbd></button>
+<div id="hint" class="panel"></div>
+<div id="tools" class="panel"><span id="status"></span></div>
+<a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+<div class="mobile"><div class="pad" id="move"><i></i></div><div class="pad" id="look"><i></i></div><button id="action" class="panel">跳跃</button><button id="extra" class="panel">加速</button></div>
+</div>
+<section id="pulse" aria-label="第一人称对战" hidden>
+ <canvas id="blaster" aria-hidden="true"></canvas>
+ <div id="reticle"></div>
+ <div id="belt" aria-label="对战装备">
+  <div class="slots">
+   <button data-slot="1" aria-pressed="true"><b>1</b>主武器</button>
+   <button data-slot="2" aria-pressed="false"><b>2</b>手榴弹</button>
+   <button data-slot="3" aria-pressed="false"><b>3</b>烟雾弹</button>
+  </div>
+  <div id="battleDrive" hidden><span>车况 <b id="carDurability">100</b></span><button id="battleExitCar" aria-keyshortcuts="E">下车 <kbd>E</kbd></button></div>
+  <div class="equipmentActions">
+  <div id="itemInfo" hidden></div>
+  <button id="pulseReload" aria-keyshortcuts="R" title="换弹（R）"><span id="pulseAmmo"></span><span id="reloadLabel">换弹</span><kbd>R</kbd></button>
+  <button id="stow" type="button" aria-keyshortcuts="0" aria-pressed="false"><span>收起</span><kbd>0</kbd></button>
+  </div>
+ </div>
+ <button id="battleBoard" type="button" aria-keyshortcuts="E" hidden>上车 <kbd>E</kbd></button>
+ <button id="pulseFire" aria-label="射击"><svg><use href="#i-target"/></svg></button>
+</section>
+<dialog id="tour" aria-labelledby="tourTitle">
+<div class="row"><h2 id="tourTitle">地标直达</h2><small id="viewCount" aria-live="polite"></small><button id="tourMap">全部地点 ›</button><button class="close" aria-label="关闭">×</button></div>
+<input type="search" id="viewQuery" aria-label="搜索漫游视角" autocomplete="off" placeholder="搜索地点或区域，如思源门、燕云亭、主图书馆">
+<section id="walkIn" aria-labelledby="walkInLabel" hidden>
+ <header><h3 id="walkInLabel">可进入的建筑</h3><small>直达门外 · 步行入内</small></header>
+ <div id="doors">
+  <button data-site="east" data-terms="爱心伞 借伞 还伞 教学楼 东中院1区 1-201 1-202 智慧教室 2-201 书写板 板书 影展 连廊 影像墙 观景窗 树池 中庭 木座 拍照 多媒体教室 自习室 沙发 充电 几何 练习册 短焦投影 校园建筑"><img src="visits/east.webp" alt=""><strong>东中院</strong><small>1-201 智慧教室</small></button>
+  <button data-site="main" data-terms="爱心伞 借伞 还伞 主图 主馆 阅览室 还书 花园 自习"><img src="visits/main.webp" alt=""><strong>主图书馆</strong><small>借书 · 窗边阅读</small></button>
+  <button data-site="dining1" data-terms="爱心伞 借伞 还伞 第一餐饮大楼 一食堂 食堂 点餐"><img src="visits/dining1.webp" alt=""><strong>一餐</strong><small>排队 · 选餐</small></button>
+  <button data-site="market" data-terms="爱心伞 借伞 还伞 教超 二店 购物 交大二店"><img src="visits/market.webp" alt=""><strong>教育超市</strong><small>选购 · 结账</small></button>
+  <button data-site="dining2" data-terms="第二餐饮大楼 第二食堂 二食堂 食堂 生煎 小吃 自选 大众餐厅 绿园餐厅 绿园露台"><img src="visits/dining2.webp" alt=""><strong>二餐</strong><small>自选 · 绿园露台</small></button>
+  <button data-site="dining3" data-terms="第三餐饮大楼 第三餐厅 三食堂 学生餐厅 文俊路 民族风味餐厅 外婆桥 鲜烫米线 吊龙 糖葫芦 牛肉拉面 铁板饭 捭阖塘"><img src="visits/dining3.webp" alt=""><strong>三餐</strong><small>学生餐厅 · 文俊路</small></button>
+  <button data-site="dining4" data-terms="第四餐饮大楼 第四餐厅 四食堂 第四食堂 南洋西路 美食广场 扶梯 自选餐厅"><img src="visits/dining4.webp" alt=""><strong>四餐</strong><small>美食广场 · 南洋西路</small></button>
+  <button data-site="lotus" data-terms="捭阖塘咖啡店 三餐咖啡 瑞幸咖啡 九曲桥 生椰拿铁 文俊路 临水门 湖畔咖啡"><img src="visits/lotus.webp" alt=""><strong>湖畔咖啡</strong><small>捭阖塘 · 九曲桥</small></button>
+  <button data-site="coffee" data-terms="一餐西侧 甜魔咖啡 甜摩咖啡 TIMO 馥芮白 热巧克力 咖啡店 思源西路 甜点 课间书架"><img src="visits/coffee.webp" alt=""><strong>甜魔咖啡</strong><small>点单 · 窗边读书</small></button>
+ </div>
+</section>
+<div id="shortcuts"></div>
+<p id="noShot" hidden>没有匹配的视角。可在「全部地点」中查找楼名。</p>
+</dialog>
+<dialog id="map" aria-labelledby="mapTitle">
+<aside>
+<div class="row"><h2 id="mapTitle">闵行校区</h2><button class="close" id="mapClose" aria-label="关闭地图">×</button></div>
+<button id="mapScope" hidden></button>
+<div id="floorPanel" hidden>
+ <div id="floorTabs" role="group" aria-label="选择楼层"></div>
+ <div id="floorSummary"><p id="floorFacts"></p><button id="floorTables" aria-controls="classPlan" aria-expanded="false" hidden>餐桌选座</button><button id="findGoods" hidden aria-controls="marketPlan" aria-expanded="false">找商品</button><button id="floorFind" hidden>找空座</button></div>
+ <div id="floorPlaces" role="group" aria-label="楼内设施"></div>
+ <p id="floorTip" aria-live="polite"></p>
+</div>
+<div class="search"><svg><use href="#i-search"/></svg><input type="search" id="query" placeholder="搜索建筑、校门、湖泊" autocomplete="off"></div>
+<div id="matches"></div>
+<div id="friendFocus" hidden><b id="friendName"></b><small id="friendPlace"></small></div>
+<div id="choice"><b id="selected"></b><small id="info"></small><div class="row" id="mapTravelActions"><button id="warp">传送至附近</button><button class="primary" id="go">开始导航</button></div></div>
+</aside>
+<main>
+<canvas id="atlas"></canvas>
+<canvas id="floorCanvas" role="img" aria-label="室内导览图" hidden></canvas>
+<section id="marketPlan" hidden aria-labelledby="marketHeading">
+ <div id="marketHeader">
+  <div><h3 id="marketHeading">选商品，标在楼层图上</h3><p id="marketQuote"></p></div>
+  <button id="marketBack">楼层图 ↗</button>
+ </div>
+ <div id="marketList" role="group" aria-label="选购路线"></div>
+</section>
+<section id="classPlan" hidden aria-labelledby="planHeading">
+ <div id="seatChart">
+  <div id="planHeader"><h3 id="planHeading"></h3><button type="button" id="planWing" aria-controls="planChairs" hidden></button><button id="planBack">楼层图 ↗</button></div>
+  <div id="planFront"><span>窗侧</span><strong>讲台</strong><span>前门</span></div>
+  <div id="planChairs" role="group" aria-label="选择座位"></div>
+  <div id="planKey">
+   <span>空座</span><span>有人</span><span id="planBag">书包</span><span id="planMarked">标记</span>
+   <span>后门</span>
+  </div>
+ </div>
+</section>
+<div class="zoom"><button id="plus">＋</button><button id="minus">−</button><button id="fit">全图</button><button id="airview">俯瞰</button></div>
+<span class="north">N</span>
+<span class="vehicleLegend">▣ 可用车辆</span>
+<a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+</main>
+</dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+ <div class="row">
+  <h2 id="helpTitle">操作说明</h2>
+  <span id="helpMode"></span>
+  <button class="close" aria-label="关闭操作说明">×</button>
+ </div>
+ <div id="helpTabs" role="tablist" aria-label="查找操作" aria-orientation="vertical"></div>
+ <div id="helpPages">
+  <section id="keys-common" data-tab="基本操作">
+   <h3>移动与视角</h3>
+   <p>点击画面锁定鼠标，按 Esc 释放。手机用左摇杆移动，在右侧控制视角。</p>
+   <dl>
+    <dt>W A S D</dt><dd>移动。开车时 W 加速，S 刹车或倒车，A / D 转向。</dd>
+    <dt>Shift</dt><dd>奔跑或加速。手动驾驶时加大油门。</dd>
+    <dt>空格</dt><dd>步行时跳跃，驾驶时刹车。</dd>
+    <dt>E</dt><dd>走近车辆上车，驾驶中下车。</dd>
+    <dt>M</dt><dd>打开或关闭地图，搜索校园地标。</dd>
+    <dt>B / F</dt><dd>开关背景音乐或切换全屏。</dd>
+    <dt>Esc</dt><dd>关闭当前窗口，或打开暂停菜单。联机房间会继续运行。</dd>
+   </dl>
+   <p>游戏中的道路、楼层和入口有近似处理。请勿用于实地导航。</p>
+  </section>
+  <section id="keys-multi" data-tab="对战房间" data-controls="multi">
+   <h3>联机对战</h3>
+   <p>打开对战大厅创建房间，复制邀请链接发给好友。收到邀请后也可以粘贴链接或房间码加入。</p>
+   <dl>
+    <dt>L</dt><dd>管理对战房间。关闭大厅后可在本机练习。</dd>
+    <dt>Tab</dt><dd>打开对战菜单，调整音量、画质或天气。</dd>
+    <dt>装备</dt><dd>按 1–3 选择主武器、手榴弹或烟雾弹。按 R 换弹。详细按键见「战斗操作」。</dd>
+    <dt>退出对战</dt><dd>按 L 先离开或解散房间，再在大厅选择「退出对战」。</dd>
+   </dl>
+  </section>
+  <section id="keys-world" data-tab="单人任务" data-controls="world">
+   <h3>剧情模式</h3>
+   <p>第一餐饮大楼南门，找到穿黄衣的同学，按 E 接「我的伞呢？」。追回失物后按 E 捡起，再回到失主身边交还。</p>
+   <dl>
+    <dt>Tab</dt><dd>打开背包和任务日志。方向键选择，回车确认。在「校园地点」里选目的地，沿步行路线走到入口。</dd>
+    <dt>E / Q</dt><dd>按 E 交谈、接任务、拾取、归还或购物。按 Q 近战。</dd>
+    <dt>M</dt><dd>金色标记指向追踪目标。走进追踪的建筑后，原任务会恢复。</dd>
+    <dt>0</dt><dd>收起或拿出装备。进楼自动收起，出楼恢复。按 1–3 也能直接取用。</dd>
+    <dt>Esc</dt><dd>暂停后可以手动保存。继续游戏要使用同一浏览器和网址来源。</dd>
+   </dl>
+  </section>
+  <section id="keys-combat" data-tab="战斗操作" data-controls="multi world">
+   <h3>装备与射击</h3>
+   <p>手机滑动屏幕瞄准，按住准星按钮射击。点右上角的弹数换弹。</p>
+   <dl>
+    <dt>1–3</dt><dd>主武器、手榴弹、烟雾弹。投掷物各自冷却，烟雾弹不扣血。</dd>
+    <dt>左键</dt><dd>射击或投掷。使用主武器时可按住连发。</dd>
+    <dt>右键</dt><dd>使用主武器时按住聚焦。</dd>
+    <dt>R</dt><dd>换弹。打空后会自动装填。</dd>
+   </dl>
+  </section>
+  <section id="keys-indoor" data-tab="楼内操作" data-solo>
+   <h3>找座与互动</h3>
+   <p>步行靠近目标，看准门、座椅或设施。手机直接点画面上的操作提示。</p>
+   <dl>
+    <dt>E</dt><dd>开门、操作设施或坐下。再按一次起身。等门扇打开后再通过。</dd>
+    <dt>C</dt><dd>切换附近的空位，或执行第二项操作。坐在课桌前可以给手机充电。</dd>
+    <dt>M</dt><dd>切楼层，点设施或绿色空位。关闭地图后沿小地图的线走。</dd>
+    <dt>K</dt><dd>拍照并打开相册。可下载照片或选一张挂到东中院二楼。触屏从菜单打开相册。</dd>
+    <dt>爱心伞</dt><dd>门前伞架按 E 借还。下雨时自动撑伞，进楼收起，四处伞架可以通还。</dd>
+   </dl>
+  </section>
+  <section id="keys-east" data-tab="东中院" data-solo data-place="east">
+   <h3>东中院 · 上楼自习</h3>
+   <p>穿过中庭进 1 区玻璃门，从休读区上二楼，右转到 1-201。东廊有缓坡。</p>
+   <dl>
+    <dt>找座</dt><dd>对准大厅的空位屏按 C 标记。也可按 M 切到二楼，点教室编号后选座。</dd>
+    <dt>练习册</dt><dd>1-201 入座后按 X 打开或收起。按 1–3 或点纸面选答案，E 提交或翻页。</dd>
+    <dt>桌椅</dt><dd>1-201 中列有两组活动桌椅。找一组空桌，对准黄色把手，按 E 移动或归位。</dd>
+    <dt>书写</dt><dd>教室后墙按 E 拿笔，拖动写画，X 切换板擦，E 或 Esc 放笔。绿板降下后可按 C 擦写。</dd>
+    <dt>放映</dt><dd>讲台按 C 放映板书。1-201 对准绿色按键，1-202 先关投影。再按 C 回到课件或影展。</dd>
+    <dt>中庭</dt><dd>靠近树池木座按 E 坐下，转向取景，按 C 拍照。按 E 起身。</dd>
+    <dt>西廊</dt><dd>从二楼玻璃连廊经过影像墙，沿转角向北。按 E 推开窗听雨。</dd>
+   </dl>
+  </section>
+  <section id="keys-main" data-tab="主图书馆" data-solo data-place="main">
+   <h3>主图书馆 · 窗边读书</h3>
+   <p>南门进去到展桌选书，向右找自助借还机。沿西侧楼梯上二楼，穿过阅读花园。</p>
+   <dl>
+    <dt>选书</dt><dd>在展桌或大书墙前按 E 取书。也可以问同学最近读什么，按 C 标记推荐的书。</dd>
+    <dt>借阅</dt><dd>对准自助机按 C 换书，按 E 借阅。读完可以回到这里还书。</dd>
+    <dt>阅读</dt><dd>试试临窗沙发和全媒体桌。坐下按 C 看书、翻页或投屏。</dd>
+    <dt>出馆</dt><dd>闸机亮橙灯时，按 E 标记借还机。直接带着未借的试读书走出南门，书会自动归架。</dd>
+   </dl>
+  </section>
+  <section id="keys-dining1" data-tab="一餐" data-solo data-place="dining1">
+   <h3>第一餐饮大楼 · 选餐</h3>
+   <p>从南门进，左手边能洗手。先选一楼窗口或二楼自选餐台，端盘后可以跨楼层找座。</p>
+   <dl>
+    <dt>一楼</dt><dd>在 04 窗口队尾按 E 排队，按 C 换套餐。轮到你再到台前按 E 确认，出餐后按 E 端起。</dd>
+    <dt>换配</dt><dd>端着一楼套餐到 03 或 05 窗口，按 E 换配，再按可换回。</dd>
+    <dt>二楼</dt><dd>从 03 西侧上楼。空手到自选餐台左端取盘，一路向右选菜。右端按 E 放盘，识别后按 E 结算，C 拿回改选。</dd>
+    <dt>用餐</dt><dd>按 E 坐下，按 C 吃饭。按 E 起身，走到南门旁的回收台还盘。</dd>
+   </dl>
+  </section>
+  <section id="keys-dining2" data-tab="二餐" data-solo data-place="dining2">
+   <h3>第二餐饮大楼 · 绿园午餐</h3>
+   <p>南门两侧都能进楼。从西侧入口乘上行扶梯到二楼，东侧的楼梯通往三楼。下楼走扶梯背后的步梯。</p>
+   <dl>
+    <dt>导览屏</dt><dd>进门看侧墙或上楼看平台。按 C 选餐厅，按 E 标记。点餐后会提示空位，端着盘也可以重新选楼层。空座不预留。</dd>
+    <dt>生煎铺</dt><dd>到一楼西侧按 E 排队，按 C 换口味。轮到你时向前走到窗口，听到提示音后按 E 取餐。</dd>
+    <dt>大众餐厅</dt><dd>二楼西侧展柜任选两碗菜。按 E 拿取或放回，按 C 全部放回。选齐后到尽头收银台按 E 结账。</dd>
+    <dt>绿园餐厅</dt><dd>在三楼西侧窗口按 C 换菜，按 E 点餐。出餐后按 E 取餐。走出中间玻璃门可到露台，靠近伞柄按 E 收放遮阳伞。空手坐在伞下或用餐结束后，按 C 开关桌灯。</dd>
+    <dt>南窗</dt><dd>二楼和三楼的窗边长桌有卷帘。空手坐下，按 C 调整这一排南窗的采光。</dd>
+    <dt>用餐</dt><dd>端盘后在任意一层找空位。按 E 坐下，按 C 用餐，按 E 起身。吃完到回收台按 E 还盘。</dd>
+   </dl>
+  </section>
+  <section id="keys-dining3" data-tab="三餐" data-solo data-place="dining3">
+   <h3>第三餐饮大楼 · 文俊路</h3>
+   <p>上三级台阶，从门廊左侧进入学生餐厅。门廊右侧可站上扶梯，松开方向键到二楼。北面的步梯连通两个楼层。</p>
+   <dl>
+    <dt>自助导览</dt><dd>窗口前的立屏显示排队人数和两层空座。按 C 选择、E 标记。取餐后路线指向空座，用餐后再引导到回收台。按 M 打开楼层图，点「餐桌选座」可自己选座号。</dd>
+    <dt>排队与选餐</dt><dd>一楼进门左前方是鲜烫米线，右边是糖葫芦。二楼有民族风味餐厅和外婆桥。按 C 换菜，按 E 排队或点餐。在队里跟着前面的人走到窗口。</dd>
+    <dt>取餐</dt><dd>做好后按 E 端起，剧情模式取餐时付款。制作中按 E 或离开队伍即可取消。端着米线可到右侧配菜台加葱花和花生。</dd>
+    <dt>用餐与回收</dt><dd>对准餐桌按 E 坐下、C 享用、E 起身。空盘送到同层步梯旁的回收台。触屏时点对应的操作提示。</dd>
+    <dt>步行下楼</dt><dd>从二楼北头踏上楼梯，向长窗走。在窗边平台向左折返，到一楼餐厅。</dd>
+   </dl>
+  </section>
+  <section id="keys-dining4" data-tab="四餐" data-solo data-place="dining4">
+   <h3>第四餐饮大楼 · 南洋西路</h3>
+   <p>上三级台阶，按 E 推开西侧玻璃门。要直接上二楼，从台阶右侧踏上扶梯，松开方向键。南侧楼梯可上下楼。</p>
+   <dl>
+    <dt>找路</dt><dd>按 M 查看楼层图。选择「楼梯」可跟随路线去南侧步梯，沿扶手走到转角平台后折返。</dd>
+   </dl>
+  </section>
+  <section id="keys-lotus" data-tab="湖畔咖啡" data-solo data-place="lotus">
+   <h3>捭阖塘咖啡店 · 文俊路</h3>
+   <p>推开红地毯前的双扇门，沿室内台阶往上走。左手的窗边能看到九曲桥，正前方是临水门。</p>
+   <dl>
+    <dt>冷热两杯</dt><dd>面对右侧收银屏，按 C 换冰饮或热饮，按 E 下单。制作中按 E 取消，完成后到左边取餐口按 E 取杯。剧情模式在取杯时付款。</dd>
+    <dt>找座</dt><dd>按 M 查看临窗和店内空座。面向高脚凳或围椅按 E 坐下，按 C 喝咖啡，按 E 起身。下层的双人桌在门口右转。</dd>
+    <dt>去湖边</dt><dd>从临水门下石阶，穿过蓝伞去九曲桥。伞下 18 把椅子都可以坐。按 C 喝咖啡，空手按 C 拍下捭阖塘。触屏时点对应的操作提示。</dd>
+   </dl>
+  </section>
+  <section id="keys-coffee" data-tab="咖啡店" data-solo data-place="coffee">
+   <h3>一餐西侧咖啡店 · 课间休息</h3>
+   <p>从思源西路推开玻璃门，在黄色吧台点单。剧情模式下取杯时付款。</p>
+   <dl>
+    <dt>点单</dt><dd>对准收银屏，按 C 在馥芮白和热巧克力之间切换，按 E 开始制作。制作中再按 E 可以取消。</dd>
+    <dt>取杯</dt><dd>听到提示音后按 E 取杯，或按 C 取消。离开吧台太远时，未取的订单自动取消。</dd>
+    <dt>推荐</dt><dd>对准同学按 E 问推荐，按 C 在地图标出柜台并预选，到柜台后确认。</dd>
+    <dt>甜点</dt><dd>在吧台右边的玻璃柜按 C 选抹茶卷或黑森林蛋糕，按 E 取一份。坐下后按 C 吃甜点，再按 C 喝饮品。</dd>
+    <dt>休息</dt><dd>进门左转，找一张空椅按 E 坐下，按 C 端杯喝一口，按 E 起身。打开地图也能找空座。</dd>
+    <dt>课间书架</dt><dd>面对封面按 C 看简介，按 E 取阅、换书或放回。坐下后按 C 翻书，有茶点时先享用。店内短册离店自动归架。空手时能续读主馆借来的书。</dd>
+   </dl>
+  </section>
+  <section id="keys-market" data-tab="教育超市" data-solo data-place="market">
+   <h3>交大二店 · 提篮购物</h3>
+   <p>从沿街玻璃门进店，左侧按 E 取篮，右侧结账。购物篮最多装六件。</p>
+   <dl>
+    <dt>选购</dt><dd>按 E 拿取。篮里已有该款时按 C 退回一件。买冷饮先按 E 开柜门。</dd>
+    <dt>看包装</dt><dd>对准还没选过的商品按 C，拖动旋转，按 X 翻面。按 E 放入篮中，按 C 或 Esc 放回。</dd>
+    <dt>结账</dt><dd>找空闲收银台，按 E 放篮。扫码后按 E 付款，按 C 拿回修改。离店前未付款的商品会自动归架。</dd>
+    <dt>小票</dt><dd>在刚才的收银台按 E 查看单价和件数，再按 E 放回。</dd>
+   </dl>
+  </section>
+ </div>
+</dialog>
+<div id="vitals" hidden><span>♥</span><b id="hpNumber">100</b><i><em id="hpFill"></em></i><strong id="hpNote"></strong></div>
+<div id="recovery" role="status" hidden></div>
+<div id="roomNotice" role="status" hidden></div>
+<dialog id="room" aria-labelledby="roomTitle">
+ <div class="row"><h2 id="roomTitle">好友联机</h2><button id="roomClose" aria-label="关闭联机窗口">×</button></div>
+ <div id="roomStart">
+  <p id="roomIntro"></p>
+  <button class="primary" id="hostRoom">创建房间</button>
+  <form id="enterRoom"><input id="roomCode" autocapitalize="characters" spellcheck="false" aria-label="房间码" placeholder="输入房间码或邀请链接" autocomplete="off" maxlength="240" required><button>加入</button></form>
+  <small>优先使用 WebRTC，连接困难时自动切换到加密中转。仅与可信的朋友分享房间码。房主离开后房间关闭。<br>联机使用 PeerJS 和 itty.ws 公共服务，直连可能向对方透露网络地址。</small>
+  <button id="exitBattle" hidden>退出对战</button>
+ </div>
+ <div id="roomLive" hidden>
+  <div id="invite"><span>房间码</span><b id="liveCode"></b><button id="copyRoom">复制邀请链接</button></div>
+  <div id="roomRoute" role="status"></div>
+  <div id="roster"></div>
+  <div class="row"><button id="leaveRoom">离开房间</button><button class="primary" id="playRoom">返回游戏</button></div>
+ </div>
+ <div id="connecting" hidden><span id="connectStep" role="status">正在连接…</span> <button id="cancelRoom">取消</button></div>
+ <div id="roomInfo" role="status"></div>
+</dialog>
+<div id="worldHUD" hidden>
+ <div id="worldMarkers"></div>
+ <div id="damageShade"></div>
+ <div id="wallet"><strong id="cash"></strong><span id="rep"></span><span id="changeLog"></span></div>
+ <button id="objective"><strong></strong><span></span><b></b></button>
+ <div id="playerBars">
+  <div id="healthBar">生命<i><em></em></i><b></b></div>
+  <div id="staminaBar">体力<i><em></em></i><b></b></div>
+  <div id="energyBar">能量<i><em></em></i><b></b></div>
+ </div>
+ <button id="bagBtn">背包 <kbd>Tab</kbd></button>
+ <button id="punchBtn">近战</button>
+ <div id="notices" role="status"></div>
+ <div id="warning"></div>
+ <div id="hitMark"></div>
+ <button id="interact" hidden><kbd>E</kbd><span></span></button>
+ <div id="worldDeath" hidden><strong>行动中断</strong><span></span><b></b></div>
+</div>
+<dialog id="inventory" class="gamePanel">
+ <div class="row"><h2>随身背包</h2><button class="close" aria-label="关闭背包">×</button></div>
+ <nav><button data-page="bag">物品</button><button data-page="quests">任务</button><button data-page="shops">校园地点</button></nav>
+ <div id="bagList"></div>
+ <div id="bagNotice" role="status"></div>
+</dialog>
+<dialog id="store" class="gamePanel">
+ <div class="row"><h2></h2><button class="close" aria-label="离开商店">×</button></div>
+ <p id="storeBalance"></p>
+ <div id="goods"></div>
+ <div id="storeNotice" role="status"></div>
+</dialog>
+<button id="interiorPrompt" hidden aria-keyshortcuts="E"><kbd>E</kbd><span></span></button>
+<button id="interiorExtra" hidden aria-keyshortcuts="C"><kbd>C</kbd><span></span></button>
+<button id="interiorPractice" hidden aria-keyshortcuts="X"><kbd>X</kbd><span></span></button>
+<div id="interiorToast" role="status" hidden></div>
+<pre id="qa" hidden></pre>
+<div id="loading"><span id="message">正在准备闵行校区…</span></div>
+<audio id="bgm" src="lakeside.mp3" loop preload="none"></audio>
+<script src="data.js"></script>
+<script src="tiles.js"></script>
+<script src="impacts.js"></script>
+<script src="avatar.js"></script>
+<img src="visits/library.webp" id="exhibitPhotos" hidden alt="" fetchpriority="low">
+<img src="visits/court.webp" id="courtPrints" hidden alt="" fetchpriority="low">
+<script src="interiors/sites.js"></script>
+<script src="interiors/geometry.js"></script>
+<script src="interiors/headwear.js"></script>
+<script src="interiors/hair.js"></script>
+<script src="interiors/materials.js"></script>
+<script src="interiors/occlusion.js"></script>
+<script src="interiors/renderer.js"></script>
+<script src="interiors/close-lens.js"></script>
+<script src="interiors/audio.js"></script>
+<script src="interiors/runtime.js"></script>
+<script src="interiors/fixtures.js"></script>
+<script src="interiors/rain-share.js"></script>
+<script src="interiors/rain-hand.js"></script>
+<script src="interiors/palm.js"></script>
+<script src="interiors/palm-fit.js"></script>
+<script src="interiors/hands.js"></script>
+<script src="interiors/handwriting.js"></script>
+<script src="interiors/study.js"></script>
+<script src="interiors/practice.js"></script>
+<script src="interiors/lounge.js"></script>
+<script src="interiors/water.js"></script>
+<script src="interiors/people.js"></script>
+<script src="interiors/companion.js"></script>
+<script src="interiors/events.js"></script>
+<script src="interiors/projection.js"></script>
+<script src="interiors/dong-room.js"></script>
+<script src="interiors/east-windows.js"></script>
+<script src="interiors/album.js"></script>
+<script src="interiors/photo-wall.js"></script>
+<script src="interiors/east-bridge.js"></script>
+<script src="interiors/whiteboard.js"></script>
+<script src="interiors/board-tools.js"></script>
+<script src="interiors/seminar.js"></script>
+<script src="interiors/east-portico.js"></script>
+<script src="interiors/east-court.js"></script>
+<script src="interiors/west-reading.js"></script>
+<script src="interiors/west-gallery.js"></script>
+<script src="interiors/dongzhong.js"></script>
+<script src="interiors/library-flora.js"></script>
+<script src="interiors/library-plates.js"></script>
+<script src="interiors/library-catalog.js"></script>
+<script src="interiors/library-bindings.js"></script>
+<script src="interiors/library-wall.js"></script>
+<script src="interiors/library-rounds.js"></script>
+<script src="interiors/library-lounge.js"></script>
+<script src="interiors/library-cove.js"></script>
+<script src="interiors/library-notes.js"></script>
+<script src="interiors/message-desk.js"></script>
+<script src="interiors/library-gallery.js"></script>
+<script src="interiors/library-garden.js"></script>
+<script src="interiors/library-exhibit.js"></script>
+<script src="interiors/library-books.js"></script>
+<script src="interiors/library-media.js"></script>
+<script src="interiors/paper-book.js"></script>
+<script src="interiors/library-study.js"></script>
+<script src="interiors/library-gates.js"></script>
+<script src="interiors/library.js"></script>
+<script src="interiors/dining-kitchen.js"></script>
+<script src="interiors/parked-cycles.js"></script>
+<script src="interiors/dining-forecourt.js"></script>
+<script src="interiors/dining-art.js"></script>
+<script src="interiors/dining-table.js"></script>
+<script src="interiors/dining-gallery.js"></script>
+<script src="interiors/dining-atrium.js"></script>
+<script src="interiors/dining-hall.js"></script>
+<script src="interiors/dining-details.js"></script>
+<script src="interiors/dining-motion.js"></script>
+<script src="interiors/dining-bar.js"></script>
+<script src="interiors/dining-select.js"></script>
+<script src="interiors/dining-service.js"></script>
+<script src="interiors/dining.js"></script>
+<script src="interiors/conveyor.js"></script>
+<script src="interiors/second-stairs.js"></script>
+<script src="interiors/second-garden.js"></script>
+<script src="interiors/second-food.js"></script>
+<script src="interiors/second-meal.js"></script>
+<script src="interiors/second-tables.js"></script>
+<script src="interiors/second-counter.js"></script>
+<script src="interiors/second-buffet.js"></script>
+<script src="interiors/second-diner.js"></script>
+<script src="interiors/second-students.js"></script>
+<script src="interiors/second-art.js"></script>
+<script src="interiors/second-detail.js"></script>
+<script src="interiors/second-guide.js"></script>
+<script src="interiors/second-windows.js"></script>
+<script src="interiors/second-hall.js"></script>
+<script src="interiors/third-glass.js"></script>
+<script src="interiors/left-flight.js"></script>
+<script src="interiors/third-stairs.js"></script>
+<script src="interiors/third-seats.js"></script>
+<script src="interiors/third-art.js"></script>
+<script src="interiors/third-detail.js"></script>
+<script src="interiors/third-guide.js"></script>
+<script src="interiors/third-dishes.js"></script>
+<script src="interiors/third-food.js"></script>
+<script src="interiors/third-fruit.js"></script>
+<script src="interiors/third-motion.js"></script>
+<script src="interiors/third-meal.js"></script>
+<script src="interiors/third-panels.js"></script>
+<script src="interiors/third-kitchen.js"></script>
+<script src="interiors/third-prep.js"></script>
+<script src="interiors/third-wok.js"></script>
+<script src="interiors/third-service.js"></script>
+<script src="interiors/third-returns.js"></script>
+<script src="interiors/third-guests.js"></script>
+<script src="interiors/third-directory.js"></script>
+<script src="interiors/third-hall.js"></script>
+<script src="interiors/lotus-pond.js"></script>
+<script src="interiors/lotus-deck.js"></script>
+<script src="interiors/lotus-guests.js"></script>
+<script src="interiors/lotus-supplies.js"></script>
+<script src="interiors/lotus-kiosk.js"></script>
+<script src="interiors/lotus-order.js"></script>
+<script src="interiors/lotus-drink.js"></script>
+<script src="interiors/lotus-art.js"></script>
+<script src="interiors/lotus-bar.js"></script>
+<script src="interiors/lotus-tables.js"></script>
+<script src="interiors/lotus-canopy.js"></script>
+<script src="interiors/lotus.js"></script>
+<script src="interiors/fourth-glass.js"></script>
+<script src="interiors/fourth-stairs.js"></script>
+<script src="interiors/fourth-windows.js"></script>
+<script src="interiors/fourth-detail.js"></script>
+<script src="interiors/fourth-tables.js"></script>
+<script src="interiors/fourth-guide.js"></script>
+<script src="interiors/fourth-hall.js"></script>
+<script src="interiors/market-pack.js"></script>
+<script src="interiors/market-art.js"></script>
+<script src="interiors/market-goods.js"></script>
+<script src="interiors/locker.js"></script>
+<script src="interiors/market-aisles.js"></script>
+<script src="interiors/market-chiller.js"></script>
+<script src="interiors/market-shelves.js"></script>
+<script src="interiors/market-paper.js"></script>
+<script src="interiors/market-detail.js"></script>
+<script src="interiors/market-fresh.js"></script>
+<script src="interiors/market-inspect.js"></script>
+<script src="interiors/market-service.js"></script>
+<script src="interiors/market-routing.js"></script>
+<script src="interiors/market-people.js"></script>
+<script src="interiors/market-vending.js"></script>
+<script src="interiors/market-window.js"></script>
+<script src="interiors/market-street.js"></script>
+<script src="interiors/market.js"></script>
+<script src="interiors/floor-route.js"></script>
+<script src="interiors/market-directory.js"></script>
+<script src="interiors/coffee-art.js"></script>
+<script src="interiors/coffee-bar.js"></script>
+<script src="interiors/coffee-seats.js"></script>
+<script src="interiors/coffee-dessert.js"></script>
+<script src="interiors/coffee-guests.js"></script>
+<script src="interiors/coffee-reading.js"></script>
+<script src="interiors/coffee-service.js"></script>
+<script src="interiors/coffee.js"></script>
+<script src="interiors/floor-class.js"></script>
+<script src="interiors/floor-map.js"></script>
+<script src="interiors/aisles.js"></script>
+<script src="interiors/directions.js"></script>
+<script src="campus-lights.js"></script>
+<script src="render.js"></script>
+<script src="blasters.js"></script>
+<script src="pulse-sound.js"></script>
+<script src="arena.js"></script>
+<script src="pulse.js"></script>
+<script src="peerjs.js"></script>
+<script src="room-net.js"></script>
+<script src="room.js"></script>
+<script src="world-config.js"></script>
+<script src="progress.js"></script>
+<script src="npc.js"></script>
+<script src="interactions.js"></script>
+<script src="world-hud.js"></script>
+<script src="world.js"></script>
+<script src="game-mode.js"></script>
+<script src="app.js"></script>
+</body></html>
