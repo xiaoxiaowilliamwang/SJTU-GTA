@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23932332'/%3E%3Cpath d='M4 25H28M8 25V12L16 6L24 12V25M13 25V16H19V25' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
 <meta name="description" content="从一餐南门出发，接下第一单失物委托。单人校园开放世界，人物与故事均为虚构。">
 <link rel="stylesheet" href="style-04003872ada3.css">
-<link rel="stylesheet" href="game-ad2cea44e57a.css">
+<link rel="stylesheet" href="game-2de8e34b5e05.css">
 </head>
 <body class="atMenu">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute">
@@ -334,7 +334,7 @@
  <div id="helpPages">
   <section id="keys-common" data-tab="基本操作">
    <h3>移动与视角</h3>
-   <p>点击画面锁定鼠标，按 Esc 释放。手机用左摇杆移动，在右侧控制视角。</p>
+   <p>剧情模式下，步行时用 A / D 横移，按 ← / → 原地转身。坐下也能环顾四周。点击画面锁定鼠标，按 Esc 释放。手机用左摇杆移动，拖动画面转身。</p>
    <dl>
     <dt>W A S D</dt><dd>移动。开车时 W 加速，S 刹车或倒车，A / D 转向。</dd>
     <dt>Shift</dt><dd>奔跑或加速。手动驾驶时加大油门。</dd>
@@ -360,6 +360,7 @@
    <h3>剧情模式</h3>
    <p>第一餐饮大楼南门，找到穿黄衣的同学，按 E 接「我的伞呢？」。追回失物后按 E 捡起，再回到失主身边交还。</p>
    <dl>
+    <dt>精英射手</dt><dd>留意橙色臂带和雷达上的橙色标记。提示箭头指向射手，蓄力时可打断，开火后可横移躲避。车辆和墙体能挡住来袭的脉冲。</dd>
     <dt>Tab</dt><dd>打开背包和任务日志。方向键选择，回车确认。在「校园地点」里选目的地，沿步行路线走到入口。</dd>
     <dt>E / Q</dt><dd>按 E 交谈、接任务、拾取、归还或购物。按 Q 近战。</dd>
     <dt>M</dt><dd>金色标记指向追踪目标。走进追踪的建筑后，原任务会恢复。</dd>
@@ -508,6 +509,7 @@
 <div id="worldHUD" hidden>
  <div id="worldMarkers"></div>
  <div id="damageShade"></div>
+ <div id="eliteAlert" hidden><i aria-hidden="true"></i><span>射手瞄准　侧移躲避</span></div>
  <div id="wallet"><strong id="cash"></strong><span id="rep"></span><span id="changeLog"></span></div>
  <button id="objective"><strong></strong><span></span><b></b></button>
  <div id="playerBars">
@@ -562,25 +564,25 @@ window.addEventListener('error',function(event){
 <script src="data-6ae240353c4e.js"></script>
 <script src="tiles-3779c95599fa.js"></script>
 <script src="impacts-ba02a643c643.js"></script>
-<script src="avatar-45823ac118a1.js"></script>
+<script src="avatar-6efa5cf340d0.js"></script>
 <img src="visits/library-c7bd78a1756b.webp" id="exhibitPhotos" hidden alt="" fetchpriority="low">
 <img src="visits/court-3e755a724d44.webp" id="courtPrints" hidden alt="" fetchpriority="low">
-<script src="interiors-d251df1525b0.js"></script>
+<script src="interiors-6e5c86ee08e3.js"></script>
 <script src="campus-lights-f9549d185613.js"></script>
-<script src="render-cd6a4acc2c0a.js"></script>
+<script src="render-85fe61e9afe3.js"></script>
 <script src="blasters-40e5d388680f.js"></script>
-<script src="pulse-sound-633c3c967398.js"></script>
-<script src="arena-fc817add74bc.js"></script>
-<script src="pulse-b37a0d46def7.js"></script>
+<script src="pulse-sound-89fec4f83ac0.js"></script>
+<script src="arena-9580da592e41.js"></script>
+<script src="pulse-d4a245f350ba.js"></script>
 <script src="peerjs-3eb8ec4cee63.js"></script>
 <script src="room-net-1b16a080a73e.js"></script>
 <script src="room-6cf44d6168d7.js"></script>
-<script src="world-config-1134f373e0fc.js"></script>
+<script src="world-config-c83621169b44.js"></script>
 <script src="progress-7b1c50c2a385.js"></script>
-<script src="npc-5a668ea196ba.js"></script>
+<script src="npc-c1c64f876ab3.js"></script>
 <script src="interactions-33e7b94e968d.js"></script>
-<script src="world-hud-152bd9b512df.js"></script>
-<script src="world-a62693e3fb2e.js"></script>
+<script src="world-hud-623fa7099bd3.js"></script>
+<script src="world-c2b06b3d1fde.js"></script>
 <script src="game-mode-334f5aeb3a0e.js"></script>
-<script src="app-d6df07fbeb9e.js"></script>
+<script src="app-9312c215bf90.js"></script>
 </body></html>
