@@ -1533,7 +1533,7 @@ window.createRenderer=async function(canvas,data,progress=()=>{}){
  function fallenMesh(r,color){
   const key='down'+(r.color||r.id);
   if(!visitors.has(key)){
-   const {bytes,animate}=window.makeFall(Mesh,color,r.id,!r.kind);
+   const {bytes,animate}=window.makeFall(Mesh,color,r.id,!r.kind||r.kind==='elite',r.kind==='elite'?r.jacket:undefined);
    const model=upload(bytes,false,true);
    model.animate=animate;visitors.set(key,model)
   }
@@ -1591,8 +1591,9 @@ window.createRenderer=async function(canvas,data,progress=()=>{}){
   // Commuting students keep their classroom outfit (no extra backpack)
   // while their free right hand follows the canopy handle.
   const rainPose=r.umbrella!=null&&(r.activity==='classWalk'?'classRain':'rain');
-  const campus=rainPose||r.activity||(r.studying?'study':r.swing>0?'strike':r.kind==='bike'&&!riding?'push':!!r.kind);
-  const jacket=r.jacket||'hood';
+  const elite=r.kind==='elite';
+  const campus=!elite&&(rainPose||r.activity||(r.studying?'study':r.swing>0?'strike':r.kind==='bike'&&!riding?'push':!!r.kind));
+  const jacket=elite&&r.raise?'eliteAim':r.jacket||'hood';
   const styled=!!hairstyle(r);
   const shape=[riding,r.play,item,campus,jacket,styled,!!r.building].join();
   let outfit=outfits.get(shape);
@@ -1622,7 +1623,7 @@ window.createRenderer=async function(canvas,data,progress=()=>{}){
   // or brows. The palette repeats after lcm(4, 5) slots.
   const key=outfit.shape+','+(r.color||r.id)+(r.attention?','+r.id%20:'');
   if(!visitors.has(key)){
-   const bytes=outfit.bytes.slice(),palette=window.visitorPalette(color,r.play,r.id);
+   const bytes=outfit.bytes.slice(),palette=window.visitorPalette(color,r.play,r.id,r.kind==='elite');
    for(const [start,end,index] of outfit.runs){
     const [red,green,blue]=palette[index];
     for(let j=start;j<end;j+=20){bytes[j]=red;bytes[j+1]=green;bytes[j+2]=blue}
@@ -2050,10 +2051,12 @@ window.createRenderer=async function(canvas,data,progress=()=>{}){
     // Short directional recoil and a forward lunge leave the grounded
     // simulation pose untouched. The pick pass uses the same transform.
     const strike=r.swing>0?sin(r.swing*10.13):0;
-    const motion=r.kind ? .18*strike-.14*sin(r.flinch*16.5) : 0;
+    const recoil=r.recoil>0?.079*sin(r.recoil*14.96):0;
+    const motion=r.kind ? .18*strike-.14*sin(r.flinch*16.5)-recoil : 0;
     const height=r.kind==='giver'?r.scale:r.attention||r.studying||r.activity ? 1 : r.kind==='student' ? .94+.014*r.variant : 1;
     g.vertexAttrib4f(3,r.x+motion*sin(yaw),r.y+motion*cos(yaw),r.z+.004,height);
-    const step=r.rise!=null?r.rise*2-1:r.pen?r.pen.step:r.retrieve?0:strike||(r.hp&&(r.mode==='walk'||r.kind)&&r.stride>.015?sin(r.step)*r.stride:0);
+    const stride=r.hp&&(r.mode==='walk'||r.kind)&&r.stride>.015?sin(r.step)*r.stride:0;
+    const step=r.rise!=null?r.rise*2-1:r.pen?r.pen.step:r.retrieve?0:r.raise||strike||stride;
     const u=(picker||(q===0?compact:main)).u;
     const [headY,neckZ]=window.visitorNeck(neckPivot,r,step);
     if(r.indoor&&!picker){
@@ -2090,7 +2093,7 @@ window.createRenderer=async function(canvas,data,progress=()=>{}){
         g.depthMask(true);g.disable(g.BLEND)
        }
       }else if(r.activity!=='serve')draw(propMesh(['ponytail','headset','glasses','cap'][r.variant%4]))
-     }else draw(propMesh(r.kind))
+     }else if(r.kind!=='elite')draw(propMesh(r.kind))
     }
     if(r.attention&&!picker){
      g.uniform4f(u.glance,0,0,0,0);
@@ -2284,9 +2287,10 @@ window.createRenderer=async function(canvas,data,progress=()=>{}){
    g.depthMask(true);g.disable(g.BLEND)
   }
   stats.healthBars=0;
-  if(state.pulse&&state.arena?.effects.length){
+  const rounds=state.world?.npcs.rounds,aiming=state.world?.npcs.aiming;
+  if(state.pulse&&(state.arena?.effects.length||rounds?.length||aiming)){
    arenaFX??=window.createArenaFX(g,base,program);
-   arenaFX(uniforms,state.arena.effects,eye,front)
+   arenaFX(uniforms,state.arena.effects,eye,front,rounds,aiming)
   }
   if(state.pulse&&state.hp&&friends.length&&!state.world){
    bar??=healthBar();uniforms(bar,false);g.bindVertexArray(null);

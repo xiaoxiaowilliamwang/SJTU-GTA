@@ -100,7 +100,7 @@
           run(){
             if(leaning){leave();return}
             s.transition(.328);
-            s.manager.stop();
+            s.manager.stop({keepLook:true});
             const portrait=Math.max(0,Math.min(1,(innerHeight/innerWidth-.78)*.86));
             s.manager.orient(s.site.yaw(yaw),pitch+portrait*.216);
             leaning={x:s.viewer.x,y:s.viewer.y,yaw,eye:s.site.world(x,y,h),span};

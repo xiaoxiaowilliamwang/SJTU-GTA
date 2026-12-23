@@ -19,7 +19,7 @@ window.createWorldHUD = function (game, world) {
   // Cache the occupied screen areas on a layout change. Never query the
   // positions of all HUD panels once per projected actor or once per frame.
   const panels=['menuBtn','mini','objective','wallet','changeLog','playerBars','bagBtn','belt','punchBtn',
-    'pulseFire','extra','move','action','warning','interact','notices'].map($);
+    'pulseFire','extra','move','action','warning','interact','notices','eliteAlert'].map($);
   let panelRects=[], dirty=true;
   const resize=new ResizeObserver(()=>{dirty=true});
   for(const item of [root,...panels])resize.observe(item);
@@ -346,9 +346,10 @@ window.createWorldHUD = function (game, world) {
         const ahead = (a.x-cam.x)*sy + (a.y-cam.y)*cy;
         const aimed = ahead>0 && d<60 && Math.abs((a.x-cam.x)*cy-(a.y-cam.y)*sy)<.65 &&
           Math.abs((a.z+1-cam.z)*cp-ahead*sp)<1.1;
-        if (!tracked && !aimed && d>=16 && !['Chase','Attack'].includes(a.status)) return;
+        const elite = a.kind==='elite';
+        if (!tracked && !aimed && d>=(elite?29:16) && !['Chase','Attack','Aim'].includes(a.status)) return;
         const enemy = enemies[a.kind];
-        mark(a,enemy.name,a.kind==='umbrella'?2.38:2.03,'enemy',a.hp/ enemy.hp);
+        mark(a,enemy.name,a.kind==='umbrella'?2.38:2.03,elite?'enemy elite':'enemy',a.hp/ enemy.hp);
       }
     }
     if (task?.target && !task.next) {
@@ -361,7 +362,20 @@ window.createWorldHUD = function (game, world) {
     for (const shop of Object.values(shops)) if (distance(shop)<32 && shop!==task?.target) mark(shop,shop.name,1.9,'shop');
     for (const [a,node] of labels) if (!visible.has(a)) { node.remove(); labels.delete(a); }
   }
+  const alert = $('eliteAlert');
+  function incoming(cam) {
+    const round=npcs.rounds[0], shooter=npcs.aiming || round?.owner;
+    const visible=!!(shooter && state.hp && !state.interiors.inside);
+    if (alert.hidden===visible) { alert.hidden=!visible; dirty=true; }
+    if (!visible) return;
+    const bearing=Math.atan2(shooter.x-cam.x,shooter.y-cam.y)-cam.yaw;
+    alert.classList.toggle('incoming',!!round);
+    text(alert.lastElementChild,round?'脉冲来袭　侧移躲避':'射手瞄准　侧移躲避');
+    alert.style.setProperty('--bearing',bearing+'rad');
+    alert.style.setProperty('--charge',round?1:1-Math.max(0,shooter.timer)/enemies.elite.windup);
+  }
   function draw(cam) {
+    incoming(cam);
     const task = interactions.objective();
     if (lastUpdate < 0 || world.elapsed-lastUpdate>.085) {
       lastUpdate = world.elapsed;
@@ -428,6 +442,7 @@ window.createWorldHUD = function (game, world) {
     for (const a of npcs.actors) {
       if (a===task?.target) continue;
       if (a.quest) point(a,'#ffedaf',interactions.owners[a.quest]);
+      else if (a.hp && a.kind==='elite' && (full || distance(a)<45)) point(a,'#ff9c38',enemies.elite.name,5);
       else if (a.hp && a.hostile && distance(a)<30) point(a,'#ff6d61',null,3);
     }
     ctx.restore();
@@ -440,7 +455,7 @@ window.createWorldHUD = function (game, world) {
     for (const node of [root,$('blaster')]) for (const a of node.getAnimations({subtree:true})) a.cancel();
     document.body.classList.remove('talking','greeting');
     $('objective').classList.remove('marked');
-    root.hidden = $('worldDeath').hidden = true;
+    root.hidden = alert.hidden = $('worldDeath').hidden = true;
     for (const id of ['bagList','goods','notices','worldMarkers']) $(id).replaceChildren();
     labels.clear();
   }

@@ -87,12 +87,12 @@
       if(pick||waiting)return;
       if(!a.shutter){takeFresh(a,buy);return}
       initial={...s.viewer};waiting={a,buy,time:s.time};
-      manager.stop?.();manager.audio?.curtain?.();
+      manager.stop?.({keepLook:true});manager.audio?.curtain?.();
       a.shutter.slide();
     }
     function begin(slot,buy){
       if(pick||!slot||slot.pose[5]===false)return;
-      manager.stop?.();
+      manager.stop?.({keepLook:true});
       initial={...s.viewer};pick=slot;accept=buy;
       pick.pose[5]=false;
       tilt=elevation=angle=goal=0;raised=s.time;

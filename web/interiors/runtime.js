@@ -389,7 +389,7 @@
       const {state,orient,stop,notify}=this.manager;
       if(this.seated||seat.owner||Math.abs(this.viewer.z-seat.z)>.18)return;
       if(!this.occupy(seat,'player'))return;
-      stop();this.choice=null;this.transition(.297);
+      stop({keepLook:true});this.choice=null;this.transition(.297);
       this.standAt={...this.viewer};
       this.seated=seat;
       this.sitTime=0;
@@ -436,7 +436,7 @@
       if(!leaving){
         const p=this.exitPoint(seat);
         if(!p){notify('过道有人经过，请稍等');return}
-        stop();this.transition(.252);
+        stop({keepLook:true});this.transition(.252);
         Object.assign(state.player,this.site.world(p.x,p.y,p.z));
         orient(this.site.yaw(this.standAt.yaw),-.11);
       }

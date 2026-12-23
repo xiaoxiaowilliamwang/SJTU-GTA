@@ -44,6 +44,11 @@ window.WorldConfig = {
     seat: {
       name: '占座哥', refuse: .5, faction: '占座帮', hp: 100, damage: 15, speed: 2.3,
       range: 2.2, detect: 11, cooldown: 1.4, min: 10, max: 30, rep: 10
+    },
+    elite: {
+      name: '精英射手', faction: '夜巡帮', hp: 125, damage: 12, speed: 2.75,
+      range: 23, detect: 19, windup: 1.35, cooldown: 2.1, projectileSpeed: 24,
+      min: 80, max: 150, rep: 12
     }
   },
 

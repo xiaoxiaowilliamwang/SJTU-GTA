@@ -79,12 +79,22 @@ window.createPulseSound = function () {
     } catch { enabled = false; }
   }
 
-  function play(buffer, delay) {
+  function play(buffer, delay, direction) {
     if (!enabled || active.size>=12) return;
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.playbackRate.value = .95+Math.random()*.1;
-    source.connect(bus);
+    if(direction){
+      const gain=ctx.createGain();
+      gain.gain.value=direction.gain;
+      source.playbackRate.value*=direction.speed;
+      source.connect(gain);
+      if(ctx.createStereoPanner){
+        const panner=ctx.createStereoPanner();
+        panner.pan.value=direction.pan;
+        gain.connect(panner).connect(bus);
+      }else gain.connect(bus);
+    }else source.connect(bus);
     active.add(source);
     source.onended = () => { source.disconnect(); active.delete(source); };
     source.start(ctx.currentTime+delay);
@@ -106,9 +116,24 @@ window.createPulseSound = function () {
     }
     play(fx[item],0)
   }
+  // A short rising two-note cue precedes the lower, quieter outgoing pulse.
+  function incoming(fired,pan,distance) {
+    if(!enabled)enable(true);
+    if(!enabled)return;
+    if(!fired&&!fx.aim){
+      const rate=ctx.sampleRate;
+      fx.aim=ctx.createBuffer(1,Math.ceil(rate*.28),rate);
+      const a=fx.aim.getChannelData(0);
+      for(let i=0;i<a.length;i++){
+        const t=i/rate,u=t%.14;
+        a[i]=.095*Math.sin(2*Math.PI*u*(t<.14?640:890))*Math.sin(Math.PI*u/.14)**3;
+      }
+    }
+    play(fired?pop:fx.aim,0,{gain:Math.min(.86,13/(distance+7)),speed:fired?.79:1,pan:pan*.8});
+  }
   function setVolume(value) {
     volume = value;
     if (enabled && bus) bus.gain.value = value;
   }
-  return {enable,stop,effect,setVolume,shot(){play(pop,0)},hit(){play(stone,.038)}};
+  return {enable,stop,effect,setVolume,incoming,shot(){play(pop,0)},hit(){play(stone,.038)}};
 };

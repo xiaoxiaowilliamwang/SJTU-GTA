@@ -366,7 +366,7 @@ class BuildingManager{
  nearest(p){let best=Infinity,item;for(let e of this.places){let l=dist(p,e.p);if(e.f.name&&l<best){best=l;item=e}}return item}
 }
 const manager=new BuildingManager,places=manager.places;
-let chosen=places[0],pitch=.05,speed=0,vz=0,keys=new Set,joy=[0,0],look=[0,0];
+let drag,chosen=places[0],pitch=.05,speed=0,vz=0,keys=new Set,joy=[0,0],look=[0,0];
 // Ground speed is measured in m/s. The car's saved setting is the
 // automatic route follower's target speed in km/h.
 const modes={walk:'步行',bike:'骑行',fly:'飞行',car:'汽车'};
@@ -758,11 +758,13 @@ class RoutePreview{
 const preview=new RoutePreview;
 $('follow').onclick=()=>preview.toggle();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)preview.cancel()});
-function releaseControls(){
- preview.cancel();keys.clear();joy=[0,0];look=[0,0];pacePanel(false);
+function releaseControls({keepLook=false}={}){
+ preview.cancel();keys.clear();joy=[0,0];pacePanel(false);
+ if(keepLook)return;
+ look=[0,0];drag=null;
  if(document.pointerLockElement){state.unlocking=true;document.exitPointerLock?.()}
 }
-function stop(){releaseControls();resetDrive()}
+function stop(options){releaseControls(options);resetDrive()}
 let carPush;
 function movementFloor(x,y){
  if(x<=xmin-24||x>=xmax+24||y<=ymin-24||y>=ymax+24)return -1;
@@ -881,11 +883,14 @@ class VehicleController{
 const vehicle=new VehicleController;
 class PlayerController{
  update(dt){
-  let k=(...codes)=>+codes.some(c=>keys.has(c)),u=k('KeyW','ArrowUp')-k('KeyS','ArrowDown')-joy[1],w=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft')+joy[0],run=k('ShiftLeft','ShiftRight'),fly=state.mode==='fly';
+  const k=(...codes)=>+codes.some(c=>keys.has(c)),fly=state.mode==='fly';
+  const arrows=k('ArrowRight')-k('ArrowLeft'),freeLook=state.mode==='walk'&&state.game==='world';
+  let u=k('KeyW','ArrowUp')-k('KeyS','ArrowDown')-joy[1],run=k('ShiftLeft','ShiftRight');
+  let w=joy[0]+(freeLook?k('KeyD')-k('KeyA'):k('KeyD','ArrowRight')-k('KeyA','ArrowLeft'));
   // While examining a package, turning rotates it instead of the player.
   // Let movement restore free look even when a rail stops the actual step.
   if(state.interiors?.scene?.merch&&(Math.abs(u)>.06||Math.abs(w)>.06))state.interiors.putBack();
-  turn(look[0]*dt*2.3,look[1]*dt*1.6);
+  turn((look[0]+(freeLook?arrows:0))*dt*2.3,look[1]*dt*1.6);
   if(state.interiors?.seated)return;
   if(state.mode==='car'){driveCar(dt,u,w,k('Space'),run);return}
   if(state.world&&run&&(u||w))run=state.world.sprint(dt);
@@ -932,7 +937,7 @@ class PlayerController{
 }
 function jump(){if(state.hp&&!state.interiors?.seated&&state.mode==='walk'&&player.z<=(state.interiors?.floor(player.x,player.y,player.z)??collision.floor(...pos()))+.01&&(!state.world||state.world.jump()))vz=4.1}
 function turn(dx,dy){
- if(state.hp===0)return;
+ if(state.hp===0||state.interiors?.workbook?.active)return;
  if(state.interiors?.examining){if(dx||dy)state.interiors.examining.drag(dx,dy);return}
  if(state.mode==='car'){
   if(dx||dy){drive.orbit=arc(drive.orbit+dx);drive.delay=1.34;pitch=clamp(pitch-dy,-1.22,-.105)}
@@ -1589,7 +1594,6 @@ window.addEventListener('keydown',e=>{
  if(/^(Key[WASDQE]|Arrow|Shift|Space)/.test(e.code)){e.preventDefault();keys.add(e.code)}
 });
 window.onkeyup=e=>{keys.delete(e.code)};window.onblur=stop;window.onresize=()=>{if(dialog.open){if(floorMap.visible())floorMap.paint();else map.fit(state.pulse)}};
-let drag;
 v.onpointerdown=e=>{
  const book=state.interiors.workbook;
  if(book?.active){drag=null;e.preventDefault();if(e.button===0)book.point(e.clientX,e.clientY);return}

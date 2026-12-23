@@ -149,7 +149,7 @@ window.createArenaFX=function(g,base,program){
    }
   }`);
  const u=shader.u;
- return function drawFX(uniforms,list,eye,front){
+ return function drawFX(uniforms,list,eye,front,rounds,aiming){
   uniforms(shader,false);g.bindVertexArray(null);
   g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);g.depthMask(false);
   function puff(x,y,z,r,style,fade,seed=0){
@@ -157,6 +157,21 @@ window.createArenaFX=function(g,base,program){
    g.uniform3f(u.center,x,y,z);g.uniform1f(u.radius,r);g.uniform1f(u.fade,fade);
    g.uniform1i(u.style,style);g.uniform1f(u.seed,seed);
    g.drawArrays(g.TRIANGLE_STRIP,0,4)
+  }
+  // These short-lived lights share the scene depth buffer with the campus.
+  // They never enter the room's replicated list of grenades and smoke.
+  if(aiming?.raise===1){
+   const a=aiming,c=Math.cos(a.yaw),s=Math.sin(a.yaw);
+   const charge=1-Math.max(0,a.timer)/window.WorldConfig.enemies.elite.windup;
+   puff(a.x+.914*s+.085*c,a.y+.914*c-.085*s,a.z+1.421,.048+.091*charge,2,.58+.38*charge)
+  }
+  if(rounds)for(const r of rounds){
+   puff(r.ax,r.ay,r.az,.33,2,1-r.age*7);
+   const tail=Math.min(1.7,Math.hypot(r.x-r.ax,r.y-r.ay));
+   for(let i=0;i<12;i++){
+    const t=i/12,d=t*tail;
+    puff(r.x-r.dx*d,r.y-r.dy*d,r.z-r.dz*d,.096-.046*t,2,1-t)
+   }
   }
   let inside=0;
   for(const e of list){

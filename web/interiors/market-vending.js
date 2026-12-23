@@ -210,7 +210,7 @@
       if(!unit){manager.notify('这款已售完，可换另一款','shopping');return}
       k.unit=unit;k.start={...s.viewer};k.t=0;
       control.current=k;
-      manager.stop?.();
+      manager.stop?.({keepLook:true});
       audio.lift?.(true);update('out');
     }
     function next(){

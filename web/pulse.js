@@ -19,12 +19,18 @@ window.createPulseGame=function({canvas,player,state,turn,enter,exitCar,boardCar
   $('pulseSound').setAttribute('aria-pressed',audio);
   $('pulseSound').title=audio?'关闭射击音效':'开启射击音效'
  }
- function resetInput(){held=queued=focus=false;drag=null}
+ // Walking up to a display, sitting down or carrying a tray blocks shooting.
+ // Only end the fire-button gesture here. A finger on the scene still looks around.
+ function releaseWeapon(){
+  held=queued=focus=false;
+  if(drag?.fire)drag=null
+ }
+ function resetInput(){releaseWeapon();drag=null}
  // Only the campaign has a holster. Entering a building stows the
  // equipped item once, without changing the player's outdoor preference.
  function holster(on){
   if(state.holstered===on)return;
-  resetInput();
+  releaseWeapon();
   state.holstered=on;state.imprint=null;
   layer.classList.toggle('stowed',on);
   stow.setAttribute('aria-pressed',String(on));
@@ -46,7 +52,7 @@ window.createPulseGame=function({canvas,player,state,turn,enter,exitCar,boardCar
  stow.onclick=()=>{choose(0);stow.blur()};
  function select(item){
   if(!state.pulse||state.mode==='car'||!state.hp||state.slot===item)return;
-  resetInput();state.slot=item;swap=.76;gesture=1;kick=flash=zoom=0;
+  releaseWeapon();state.slot=item;swap=.76;gesture=1;kick=flash=zoom=0;
   for(const b of slots)b.setAttribute('aria-pressed',Number(b.dataset.slot)===item);
   reloadBtn.hidden=item!==1;$('itemInfo').hidden=item===1;
   if(item===1&&!ammo)reload()
@@ -69,7 +75,7 @@ window.createPulseGame=function({canvas,player,state,turn,enter,exitCar,boardCar
   kick=flash=zoom=cooldown=0;swap=1;
   reloadLeft=0;
   if(ammo)showAmmo();else reload();
-  if(audio&&state.mode==='car')sound.enable(true);
+  if(audio&&(state.mode==='car'||state.game==='world'))sound.enable(true);
   syncSound();document.body.classList.add('shooting');layer.hidden=false
  }
  function close(){
@@ -98,6 +104,7 @@ window.createPulseGame=function({canvas,player,state,turn,enter,exitCar,boardCar
  }
  function frame(cam,dt,t){
   const driving=state.mode==='car';
+  if(document.querySelector('dialog[open]'))resetInput();
   const indoor=!!(state.world&&state.interiors?.inside);
   if(inside!==indoor){inside=indoor;holster(inside||manual)}
   if(state.world&&(held||queued||focus||reloadLeft||cooldown||gesture<1))state.interiors?.freeHands?.();
@@ -105,13 +112,13 @@ window.createPulseGame=function({canvas,player,state,turn,enter,exitCar,boardCar
   document.body.classList.toggle('battleDriving',driving);
   $('battleDrive').hidden=!driving;
   $('battleBoard').hidden=driving||!state.hp||!nearbyCar();
-  if(driving||state.interiors?.handsBusy){
-   resetInput();state.imprint=null;zoom=0;
-   return
-  }
   if(!state.hp){
    resetInput();state.imprint=null;
    kick=flash=zoom=0;gesture=1;lastPitch=null;swap=1;
+   return
+  }
+  if(driving||state.interiors?.handsBusy){
+   releaseWeapon();state.imprint=null;zoom=0;
    return
   }
   const dpr=Math.min(state.quality==='low'?1:1.5,devicePixelRatio||1)*(state.viewScale||1);
@@ -131,7 +138,6 @@ window.createPulseGame=function({canvas,player,state,turn,enter,exitCar,boardCar
   kick*=Math.exp(-dt*15);flash=Math.max(0,flash-dt*16);
   cam.pitch+=kick*.014;
   cam.fov*=1-.32*zoom;
-  if(document.querySelector('dialog[open]'))resetInput();
   if(item!==1){
    gesture=Math.min(1,gesture+dt/.64);
    if(queued&&arena.use(item,cam.pitch)){gesture=0;swap=0}
@@ -157,15 +163,22 @@ window.createPulseGame=function({canvas,player,state,turn,enter,exitCar,boardCar
   if(audio)sound.enable(true);
   held=true;queued=state.slot!==1||!reloadLeft
  }
- function aim(x,y,gain){turn(x*gain*(1-.35*zoom),y*gain*(1-.35*zoom))}
+ function aim(x,y,gain,horizontal=gain){turn(x*horizontal*(1-.35*zoom),y*gain*(1-.35*zoom))}
  function down(e){
-  if(e.pointerType==='mouse')return;
-  e.preventDefault();e.target.setPointerCapture(e.pointerId);
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY}
+  if(e.pointerType==='mouse'||!state.hp)return;
+  e.preventDefault();
+  // A second finger may hold Fire while the first continues to steer.
+  if(drag&&e.currentTarget!==fire)return;
+  e.currentTarget.setPointerCapture(e.pointerId);
+  if(drag)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,fire:e.currentTarget===fire}
  }
  function move(e){
-  if(drag?.id!==e.pointerId)return;
-  aim(e.clientX-drag.x,e.clientY-drag.y,.0038);
+  if(drag?.id!==e.pointerId||document.querySelector('dialog[open]'))return;
+  // With equipment put away, half a portrait screen is roughly a quarter turn.
+  const free=state.holstered&&!state.interiors?.examining;
+  const gain=free?Math.min(.008,Math.max(.0038,Math.PI/innerWidth)):.0038;
+  aim(e.clientX-drag.x,e.clientY-drag.y,.0038,gain);
   drag.x=e.clientX;drag.y=e.clientY
  }
  function up(e){if(drag?.id===e.pointerId)drag=null}
@@ -192,6 +205,7 @@ window.createPulseGame=function({canvas,player,state,turn,enter,exitCar,boardCar
   if(!state.pulse)return;
   resetInput();sound.stop()
  }
+ canvas.addEventListener('lostpointercapture',up);
  document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement)release()});
  window.addEventListener('blur',release);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
@@ -215,7 +229,11 @@ window.createPulseGame=function({canvas,player,state,turn,enter,exitCar,boardCar
   showAmmo();
   if(!ammo)reload()
  }
- return {open,close,frame,key,down,move,up,resetInput,restore,
+ function incoming(fired,pan,distance){
+  if(!audio||!state.world||document.hidden)return;
+  sound.incoming(fired,pan,distance)
+ }
+ return {open,close,frame,key,down,move,up,resetInput,restore,incoming,
   get inUse(){return !!(held||queued||focus||zoom>.05||cooldown>0||reloadLeft||gesture<1)},
   snapshot:()=>({ammo,slot:state.slot,...(manual?{stowed:true}:{})}),setVolume:sound.setVolume}
 };

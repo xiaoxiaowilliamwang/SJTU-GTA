@@ -5,9 +5,10 @@
 // together so another player can reuse the mesh without rebuilding its rings.
 const visitorTones=[[210,158,123],[201,144,108],[224,172,133],[186,130,94],[217,163,121]];
 window.visitorSkin=slot=>visitorTones[slot%5]||[205,155,113];
-window.visitorPalette=function(color,active,slot){
+window.visitorPalette=function(color,active,slot,elite=false){
  const accent=color.match(/\w\w/g).map(n=>parseInt(n,16));
- const field=slot%2?[131,124,101]:[77,98,113],web=slot%2?[82,84,69]:[52,66,75];
+ const field=elite?[47,53,70]:slot%2?[131,124,101]:[77,98,113];
+ const web=elite?[33,38,51]:slot%2?[82,84,69]:[52,66,75];
  const coat=active?field:accent,pants=active?field:[72,82,91];
  const skin=window.visitorSkin(slot);
  const hair=[[30,28,28],[41,32,30],[26,25,24],[51,37,30]][slot%4]||[33,30,29];
@@ -112,7 +113,12 @@ window.visitorNeck=function(out,actor,step){
  return out;
 };
 window.makeVisitor=function(Mesh,color,step,riding,active,slot,item=1,rig,template,campus=false,jacket='hood',styled=false){
- const m=new Mesh(),palette=window.visitorPalette(color,active,slot);
+ const aiming=jacket==='eliteAim',elite=aiming||jacket==='elite';
+ const m=new Mesh(),palette=window.visitorPalette(color,active,slot,elite);
+ // When stationary use the gait weights to raise the prop and both hands
+ // together. Patrol keeps the same low grip while the legs take strides.
+ const lift=aiming?Math.max(0,step):0,angle=elite?-.44*(1-lift):0;
+ if(aiming)step=0;
  const varsity=jacket==='varsity',pullover=jacket==='pullover';
  const ivory=[236,231,216],sleeveCloth=varsity?ivory:palette[2];
  const striking=campus==='strike'&&step>0;
@@ -229,6 +235,11 @@ window.makeVisitor=function(Mesh,color,step,riding,active,slot,item=1,rig,templa
  const back=hold?-.026*(1-rise):study?-.026:riding?-.18:active?-.065:0;
  const lean=barista?.156+.05*step:hold?.134-.122*rise:study?.134+.018*step:riding?.24:active?.15:.012;
  const front=back+lean,shoulderZ=hipZ+.486;
+ function incline([x,y,z],normal=false){
+  const y0=normal?0:front+.047,z0=normal?0:shoulderZ;
+  return [x,y0+(y-y0)*Math.cos(angle)-(z-z0)*Math.sin(angle),
+   z0+(y-y0)*Math.sin(angle)+(z-z0)*Math.cos(angle)]
+ }
  const headY=front+(hold?.115-.077*rise:study?.115:active?.104:.038),eye=hipZ+(hold?.656+.049*rise:study?.656-.009*step:.705);
  // Boots, articulated cargo trousers and layered knee cups.
  for(const s of [-1,1]){
@@ -372,6 +383,11 @@ window.makeVisitor=function(Mesh,color,step,riding,active,slot,item=1,rig,templa
   const hand=pushing?[.253,.232,1.07]:riding?[s*.254,.25,1.088]:!equipped?[s*.238,.026-.227*s*step,hipZ-.1]:
    item>1?[item===3?.159:.175,front+.34,shoulderZ-.15]:
    [s>0?.142:.023,front+(s>0?.283:.493),shoulderZ+(s>0?-.154:-.074)];
+  if(elite&&equipped){
+   const grip=incline(hand);
+   hand[1]=grip[1];hand[2]=grip[2];
+   elbow[1]+=.025*(1-lift);elbow[2]-=.049*(1-lift)
+  }
   const rainHand=(campus==='rain'||campus==='classRain')&&s>0 || rig?.canopy&&s<0;
   if(rainHand){
    elbow[0]=s*.264;elbow[1]=.068;elbow[2]=1.097;
@@ -619,7 +635,11 @@ window.makeVisitor=function(Mesh,color,step,riding,active,slot,item=1,rig,templa
   if(!campus){
    const badge=plus(shoulder,sub(elbow,shoulder),.43);
    pad(badge[0]+s*.085,badge[1],badge[2],.014,.057,.065,web,fabric);
-   pad(badge[0]+s*.099,badge[1],badge[2]+.018,.005,.048,.017,accent)
+   pad(badge[0]+s*.099,badge[1],badge[2]+.018,.005,.048,.017,accent);
+   if(elite){
+    shell(elbow,shoulder,[[.26,.089],[.38,.092]],accent,fabric,12);
+    shell(elbow,shoulder,[[.405,.092],[.44,.093]],ivory,fabric,12)
+   }
   }
   part('body');
   if(study||serving||checkout||carried||campus==='classWalk'||campus==='classRain')continue;
@@ -906,6 +926,14 @@ window.makeVisitor=function(Mesh,color,step,riding,active,slot,item=1,rig,templa
    pad(s*.051,headY+.112,eye-.005,.053,.036,.037,[65,91,104],lens,.72);
    pad(s*.048,headY+.146,eye+.01,.033,.003,.004,[131,149,145],lens)
   }
+  if(elite){
+   // Twin amber chevrons, visor and a rear strip read from both sides.
+   pad(0,headY+.147,eye-.006,.096,.01,.015,accent,lens);
+   pad(0,chestY-.261,hipZ+.355,.115,.009,.018,accent);
+   for(const side of [-1,1])for(const dz of [0,.047]){
+    strip([side*.09,chestY+.2,hipZ+.35+dz],[0,chestY+.2,hipZ+.305+dz],.012,accent)
+   }
+  }
   if(!item)return finish();
   if(item>1){
    const x=.083,y=front+.34,z=shoulderZ-.129;
@@ -918,13 +946,20 @@ window.makeVisitor=function(Mesh,color,step,riding,active,slot,item=1,rig,templa
    return finish()
   }
   // A single fictional dark game prop, shared silhouette across team colours.
-  const f=front+.318;
+  const start=m.values.length,f=front+.318;
   pad(.085,f,shoulderZ+.01,.047,.225,.059,ink);
   pad(.085,f+.238,shoulderZ+.009,.038,.125,.044,rubber);
   strip([.085,f+.31,shoulderZ+.013],[.085,f+.49,shoulderZ+.013],.023,ink);
   pad(.085,f,shoulderZ+.096,.028,.052,.031,rubber);
   pad(.085,f+.065,shoulderZ-.088,.031,.055,.065,ink);
-  pad(.086,f-.037,shoulderZ-.102,.035,.037,.099,ink)
+  pad(.086,f-.037,shoulderZ-.102,.035,.037,.099,ink);
+  if(elite){
+   pad(.085,f+.286,shoulderZ+.011,.041,.033,.046,accent);
+   pad(.085,f+.461,shoulderZ+.013,.032,.019,.032,accent);
+   for(let i=start;i<m.values.length;i++){
+    const v=m.values[i];v[0]=incline(v[0]);v[1]=incline(v[1],true)
+   }
+  }
  }else{
   shell([0,front,shoulderZ-.025],[0,headY,eye-.11],[[0,.122,.12],[.55,.141,.121],[1,.106,.087]],collar);
   pad(0,headY-.065,eye+.028,.105,.069,.096,ink,fabric,.89);
@@ -1422,8 +1457,8 @@ window.makeContact=function(Mesh,actor){
 
 // Bind a second, empty-handed mesh for the short collapse. Keep the original
 // vertices so repeated falls always start from the same unscaled pose.
-window.makeFall=function(Mesh,color,slot,active=true){
- const rig={parts:[]},bytes=window.makeVisitor(Mesh,color,0,false,active,slot,0,rig,null,!active);
+window.makeFall=function(Mesh,color,slot,active=true,jacket){
+ const rig={parts:[]},bytes=window.makeVisitor(Mesh,color,0,false,active,slot,0,rig,null,!active,jacket);
  const src=new Float32Array(bytes.buffer),out=bytes.slice();
  const {hypot,acos,atan2}=Math;
  const mix=(a,b,t)=>a+(b-a)*t;

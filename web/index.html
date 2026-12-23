@@ -332,7 +332,7 @@
  <div id="helpPages">
   <section id="keys-common" data-tab="基本操作">
    <h3>移动与视角</h3>
-   <p>点击画面锁定鼠标，按 Esc 释放。手机用左摇杆移动，在右侧控制视角。</p>
+   <p>剧情模式下，步行时用 A / D 横移，按 ← / → 原地转身。坐下也能环顾四周。点击画面锁定鼠标，按 Esc 释放。手机用左摇杆移动，拖动画面转身。</p>
    <dl>
     <dt>W A S D</dt><dd>移动。开车时 W 加速，S 刹车或倒车，A / D 转向。</dd>
     <dt>Shift</dt><dd>奔跑或加速。手动驾驶时加大油门。</dd>
@@ -358,6 +358,7 @@
    <h3>剧情模式</h3>
    <p>第一餐饮大楼南门，找到穿黄衣的同学，按 E 接「我的伞呢？」。追回失物后按 E 捡起，再回到失主身边交还。</p>
    <dl>
+    <dt>精英射手</dt><dd>留意橙色臂带和雷达上的橙色标记。提示箭头指向射手，蓄力时可打断，开火后可横移躲避。车辆和墙体能挡住来袭的脉冲。</dd>
     <dt>Tab</dt><dd>打开背包和任务日志。方向键选择，回车确认。在「校园地点」里选目的地，沿步行路线走到入口。</dd>
     <dt>E / Q</dt><dd>按 E 交谈、接任务、拾取、归还或购物。按 Q 近战。</dd>
     <dt>M</dt><dd>金色标记指向追踪目标。走进追踪的建筑后，原任务会恢复。</dd>
@@ -506,6 +507,7 @@
 <div id="worldHUD" hidden>
  <div id="worldMarkers"></div>
  <div id="damageShade"></div>
+ <div id="eliteAlert" hidden><i aria-hidden="true"></i><span>射手瞄准　侧移躲避</span></div>
  <div id="wallet"><strong id="cash"></strong><span id="rep"></span><span id="changeLog"></span></div>
  <button id="objective"><strong></strong><span></span><b></b></button>
  <div id="playerBars">
@@ -565,6 +567,7 @@
 <script src="interiors/handwriting.js"></script>
 <script src="interiors/study.js"></script>
 <script src="interiors/practice.js"></script>
+<script src="interiors/courtyard-book.js"></script>
 <script src="interiors/lounge.js"></script>
 <script src="interiors/water.js"></script>
 <script src="interiors/people.js"></script>

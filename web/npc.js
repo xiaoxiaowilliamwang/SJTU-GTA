@@ -1,15 +1,18 @@
 'use strict';
 // The simulation uses the same east/north coordinates, pedestrian graph and
 // terrain as the player. Nothing here reads keys, wall time or the room roster.
-window.createNPCs=function({state,net,collision,carClearance,config,sites,saved,attack}){
+window.createNPCs=function({state,net,collision,carClearance,config,sites,saved,attack,signal}){
  const {player}=state,roads=net.walk,actors=state.npcs=[];
  const {students,enemies,min,max,recycle}=config.population;
  const {sin,cos,hypot,atan2,random}=Math;
- const types=['umbrella','bike','seat'];
- const slots=Array.from({length:enemies},(_,i)=>types[i%types.length]);
+ // Reserve the last roaming slot, without increasing crowd size or displacing
+ // the first encounter. Three of each quest kind remain in the normal group.
+ const regular=['umbrella','bike','seat'],types=[...regular,'elite'];
+ const slots=Array.from({length:enemies},(_,i)=>i===enemies-1?'elite':regular[i%regular.length]);
+ const elite=config.enemies.elite,rounds=[];
  const colors={
   student:['#3385ab','#eee3c5','#286652','#b06976','#e6b05b','#5062a2','#703c42','#5d9c93'],
-  giver:['#f5ce55'],umbrella:['#b8443e'],bike:['#f48329'],seat:['#8855a9']
+  giver:['#f5ce55'],umbrella:['#b8443e'],bike:['#f48329'],seat:['#8855a9'],elite:['#ff973b']
  };
  const distance=(a,b)=>hypot(a.x-b.x,a.y-b.y);
  const bearing=(a,b)=>atan2(b.x-a.x,b.y-a.y);
@@ -73,7 +76,7 @@ window.createNPCs=function({state,net,collision,carClearance,config,sites,saved,
   if(/餐饮|食堂/.test(building.name))publicPlaces.push({x,y})
  }
  publicPlaces.push(...study);
- const anchors={seat:study,bike:racks,umbrella:publicPlaces};
+ const anchors={seat:study,bike:racks,umbrella:publicPlaces,elite:[]};
  function centered(p){
   const yaw=state.mode==='car'?state.camera.yaw:player.yaw;
   return (p.x-player.x)*sin(yaw)+(p.y-player.y)*cos(yaw)>distance(p,player)*.76
@@ -95,6 +98,7 @@ window.createNPCs=function({state,net,collision,carClearance,config,sites,saved,
    home,node:home,from:null,destination:null,think:random()*.25,elapsed:0,
    cooldown:0,flinch:0,swing:0,stuck:0
   };
+  if(kind==='elite')Object.assign(actor,{jacket:'elite',play:true,hostile:true,recoil:0});
   actors.push(actor);
   return actor
  }
@@ -143,7 +147,8 @@ window.createNPCs=function({state,net,collision,carClearance,config,sites,saved,
    const close=kind==='student'&&nearby>0;
    for(const p of points){
     let score=random()*30;
-    if(close)score+=p.d*2;
+    if(kind==='elite')score+=Math.abs(p.d-54)*.66;
+    else if(close)score+=p.d*2;
     else if(p.d<min)score+=150;
     if(local[kind]?.length){
      let best=Infinity;
@@ -153,8 +158,10 @@ window.createNPCs=function({state,net,collision,carClearance,config,sites,saved,
     p.score=score
    }
    points.sort((a,b)=>a.score-b.score);
-   while(points.length){
-    const p=points.shift();
+   for(let index=0;index<points.length;){
+    const p=points[index];
+    if(kind==='elite'&&(p.d<min||distance(p,config.spawn)<34)){index++;continue}
+    points.splice(index,1);
     if(actors.some(a=>distance(p,a)<(kind==='student'?2.1:6)))continue;
     if(create(kind,p)){
      if(close)nearby--;
@@ -185,12 +192,14 @@ window.createNPCs=function({state,net,collision,carClearance,config,sites,saved,
  function hurt(a){
   if(!alive(a)||!types.includes(a.kind))return;
   a.flinch=.19;a.hostile=true;
+  if(a.kind==='elite')a.cooldown=Math.max(a.cooldown,.63);
   if(a.kind==='bike')a.mode='bike';
   change(a,'Chase');
   noise(a)
  }
  function kill(a){
   a.hp=0;a.mode='walk';a.stride=0;a.swing=0;a.flinch=0;
+  if(a.kind==='elite'){a.raise=a.recoil=0;rounds.length=0}
   change(a,'Dead',2.2);noise(a)
  }
  function dismiss(a){
@@ -277,10 +286,89 @@ window.createNPCs=function({state,net,collision,carClearance,config,sites,saved,
   a.smile+=((near?.165:0)+cue*(a.thanks?.795:.467)-a.smile)*follow;
   a.brows=cue*(.29+.49*nod)
  }
+ // Ranged encounters are local to the campaign. Recheck cover before firing,
+ // then sweep a free-moving pulse along its original course, even on long frames.
+ function exposed(){
+  if(state.game!=='world'||!state.hp||state.mode!=='walk'||state.vehicle!=null||
+     state.interiors?.inside||state.interiors?.seated||state.interiors?.handsBusy||
+     distance(player,config.spawn)<16)return false;
+  // Movement happens before the room transition is committed this frame.
+  const s=state.interiors?.scene;
+  if(!s)return true;
+  const p=s.site.local(player.x,player.y,player.z);
+  return !s.ground(p.x,p.y,p.z)?.inside
+ }
+ function cover(x,y,z,owner){
+  // Use the same building, parked vehicle, tree and prop footprints as walking.
+  const floor=ground(x,y);
+  if(floor<0||floor>z-.09)return true;
+  for(const person of actors){
+   if(person===owner||!alive(person)||Math.abs(person.x-x)>.4||Math.abs(person.y-y)>.4)continue;
+   if(z>person.z&&z<person.z+1.85&&hypot(person.x-x,person.y-y)<.35)return true
+  }
+  return false
+ }
+ function sight(a,d){
+  if(Math.abs(a.z-player.z)>2.3||state.arena?.obscures({x:a.x,y:a.y,z:a.z+1.42},player))return false;
+  const n=Math.ceil(d/.21);
+  for(let i=1;i<n;i++){
+   const t=i/n;
+   if(cover(a.x+t*(player.x-a.x),a.y+t*(player.y-a.y),a.z+1.42+t*(player.z-a.z-.26),a))return false
+  }
+  return true
+ }
+ function shoot(a,d){
+  const yaw=a.yaw,s=sin(yaw),c=cos(yaw),reach=Math.min(.89,d*.42);
+  const x=a.x+reach*s+.085*c,y=a.y+reach*c-.085*s,z=a.z+1.42;
+  const length=hypot(player.x-x,player.y-y)||1;
+  rounds.push({owner:a,x,y,z,ax:x,ay:y,az:z,age:0,left:elite.range-reach,
+   dx:(player.x-x)/length,dy:(player.y-y)/length,dz:(player.z+1.16-z)/length});
+  a.recoil=.21;a.cooldown=elite.cooldown;
+  change(a,'Attack');
+  signal?.(a,true);noise(a)
+ }
+ function advanceRounds(dt){
+  if(!rounds.length)return;
+  if(!exposed()){rounds.length=0;return}
+  for(let i=rounds.length-1;i>=0;i--){
+   const r=rounds[i];
+   r.age+=dt;
+   let travel=Math.min(r.left,dt*elite.projectileSpeed);
+   while(travel>0){
+    const step=Math.min(travel,.14);
+    travel-=step;r.left-=step;
+    r.x+=r.dx*step;r.y+=r.dy*step;r.z+=r.dz*step;
+    if(cover(r.x,r.y,r.z,r.owner)){r.left=0;break}
+    if(r.z>player.z+.06&&r.z<player.z+1.79&&hypot(r.x-player.x,r.y-player.y)<.39){
+     r.left=0;attack(r.owner);break
+    }
+   }
+   if(r.left<.001)rounds.splice(i,1)
+  }
+ }
+ function engage(a,d){
+  const active=a.status==='Aim'||a.status==='Attack'||a.status==='Chase';
+  if(d>(active?elite.range+7:elite.detect)||distance(a,node(a.home))>45||!exposed()||!sight(a,d)){
+   if(active){change(a,'Return');return true}
+   return false
+  }
+  a.yaw=bearing(a,player);
+  if(d>elite.range){
+   if(a.status!=='Chase')change(a,'Chase');
+  }else if(a.status==='Aim'){
+   if(a.timer<=0)shoot(a,d)
+  }else if(a.cooldown<=0&&!a.flinch){
+   change(a,'Aim',elite.windup);
+   signal?.(a,false)
+  }else if(a.status!=='Attack')change(a,'Attack');
+  return true
+ }
  function think(a,d){
   if(a.dismissed)return;
   const enemy=config.enemies[a.kind];
-  if(enemy&&a.hostile){
+  if(a.kind==='elite'){
+   if(engage(a,d))return
+  }else if(enemy&&a.hostile){
    const {range,detect}=enemy;
    const near=state.hp>0&&state.mode!=='car'&&
     (d<=range||!state.arena?.obscures({x:a.x,y:a.y,z:a.z+1.45},player));
@@ -374,6 +462,7 @@ window.createNPCs=function({state,net,collision,carClearance,config,sites,saved,
  function update(dt){
   if(dt<=0)return;
   spawnIn-=dt;
+  advanceRounds(dt);
   for(let i=actors.length-1;i>=0;i--){
    const a=actors[i],d=distance(player,a);
    if(a.kind==='giver'){attend(a,d,dt);continue}
@@ -383,10 +472,15 @@ window.createNPCs=function({state,net,collision,carClearance,config,sites,saved,
    }
    if(!a.hp){a.fall=Math.min(1,a.fall+dt*1.8);continue}
    a.cooldown-=dt;a.flinch=Math.max(0,a.flinch-dt);a.swing=Math.max(0,a.swing-dt);
+   if(a.kind==='elite')a.recoil=Math.max(0,a.recoil-dt);
    a.think-=dt;a.elapsed+=dt;
    if(a.think<=0){
     think(a,d);
-    a.think=d<25 ? .11 : d<65 ? .33 : .86
+    a.think=a.status==='Aim'?Math.min(.09,a.timer):d<25 ? .11 : d<65 ? .33 : .86
+   }
+   if(a.kind==='elite'){
+    const raised=a.status==='Aim'||a.recoil>0;
+    a.raise=Math.max(0,Math.min(1,(a.raise||0)+(raised?3.6:-5)*dt))
    }
    if(a.elapsed<(d<45 ? 0 : d<90 ? .14 : .42))continue;
    const moved=move(a,a.elapsed);
@@ -400,8 +494,13 @@ window.createNPCs=function({state,net,collision,carClearance,config,sites,saved,
    ({kind,x,y,yaw,hp,hostile,mounted:mode==='bike'}))
  }
  function clearAll(){
-  actors.length=0;props.clear();
+  actors.length=rounds.length=0;props.clear();
   if(state.npcs===actors)delete state.npcs
  }
- return {actors,update,acknowledge,noise,hurt,kill,dismiss,target,snapshot,clear:clearAll}
+ return {actors,rounds,update,acknowledge,noise,hurt,kill,dismiss,target,snapshot,clear:clearAll,
+  get aiming(){
+   if(state.hp&&state.mode==='walk'&&!state.interiors?.inside)
+    return actors.find(a=>a.kind==='elite'&&a.status==='Aim'&&alive(a))
+  }
+ }
 };

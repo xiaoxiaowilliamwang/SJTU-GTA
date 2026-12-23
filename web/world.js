@@ -27,7 +27,11 @@ window.createWorld = function (game, saved) {
     position(saved?.hp ? saved.player : config.spawn, saved?.hp ? saved.vehicle : null);
     npcs = window.createNPCs({
       state, net, collision, carClearance, config, sites:config.sites, saved:saved?.npcs,
-      attack:actor => damage(player, config.enemies[actor.kind].damage)
+      attack:actor => damage(player, config.enemies[actor.kind].damage),
+      signal(actor,fired) {
+        const bearing=Math.atan2(actor.x-player.x,actor.y-player.y)-player.yaw;
+        pulse.incoming(fired,Math.sin(bearing),distance(actor));
+      }
     });
     interactions = window.createInteractions(game, world);
     hud = window.createWorldHUD(game, world);

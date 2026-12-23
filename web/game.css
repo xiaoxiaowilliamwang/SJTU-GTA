@@ -261,6 +261,20 @@ body { --gold:#ffda56; --ink:#10151c; --paper:#fffdf5 }
 #worldMarkers .tracked { border:1px solid var(--gold); color:var(--gold); z-index:2 }
 #worldMarkers .shop { color:#85ffca }
 #worldMarkers .enemy { color:white; min-width:68px }
+#worldMarkers .enemy.elite { color:#ffd195; background:#201925ea; box-shadow:inset 3px 0 #ff983c; font-weight:800 }
+#worldMarkers .enemy.elite i { background:linear-gradient(90deg,#ffa348 var(--hp),#fff3 var(--hp)) }
+#eliteAlert {
+ left:50%; top:calc(50% + clamp(34px,8vh,76px)); translate:-50% 0;
+ background:linear-gradient(100deg,#391c18f2,#190f19d9); color:#ffe9cd;
+ display:flex; align-items:center; gap:9px; font-size:13px; font-weight:800;
+ padding:6px 12px 8px; border-radius:3px; white-space:nowrap;
+ box-shadow:0 2px 8px #17060247; overflow:hidden
+}
+#eliteAlert i {width:15px; height:15px; background:#ffb058; clip-path:polygon(50% 0,100% 100%,50% 74%,0 100%); transform:rotate(var(--bearing))}
+#eliteAlert::after {content:""; position:absolute; inset:auto 0 0; height:3px; background:linear-gradient(90deg,#ffd497,#ff5a31); transform-origin:left; transform:scaleX(var(--charge))}
+#eliteAlert.incoming {background:#892a19f0}
+@media(max-height:470px) { #eliteAlert {font-size:11px; padding:4px 9px 6px; gap:6px} }
+.indoors #eliteAlert,.seated #eliteAlert {display:none}
 #worldMarkers .enemy i { display:block; height:4px; background:linear-gradient(90deg,#ff6355 var(--hp),#fff3 var(--hp)); margin:2px 0 }
 #inventory,#store { width:min(490px,93vw); padding:22px }
 #inventory nav { display:flex; border-bottom:1px solid #fff3; gap:4px; margin:14px 0 }
