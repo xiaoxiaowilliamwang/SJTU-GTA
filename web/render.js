@@ -2063,7 +2063,17 @@ window.createRenderer=async function(canvas,data,progress=()=>{}){
      const lit=r.lamp*(1-(r.dimmer||0)*(1-night)*(1-.68*rain));
      g.uniform4f(u.studyLight,lit+.01,r.sky,r.windowX,r.windowY);
     }
-    if(r.attention&&!picker){
+    const suited=r.kind==='elite'&&r.hp&&!picker;
+    if(suited){
+     // Use the same skin and iris shader as students, with a steady
+     // sight line while aiming. The frames stay on the bridge of the nose.
+     const eye=1.585+.027*(r.raise?0:Math.abs(stride));
+     const blink=r.raise?0:Math.max(0,1-Math.abs((r.elapsed||0)%3.82-2.36)/.084);
+     g.uniform4f(u.glance,0,0,.133,eye-.054);
+     g.uniform3f(u.lidSkin,219/255,165/255,126/255);
+     g.uniform4f(u.focusEye,0,.021,blink,0);g.uniform4f(u.profile,0,0,0,0);
+     g.uniform4f(u.expression,.61,0,0,.28);
+    }else if(r.attention&&!picker){
      g.uniform4f(u.glance,r.glance,r.tilt,headY,neckZ);
      const skin=window.visitorSkin(r.id);
      g.uniform3f(u.lidSkin,skin[0]/255,skin[1]/255,skin[2]/255);
@@ -2095,7 +2105,7 @@ window.createRenderer=async function(canvas,data,progress=()=>{}){
       }else if(r.activity!=='serve')draw(propMesh(['ponytail','headset','glasses','cap'][r.variant%4]))
      }else if(r.kind!=='elite')draw(propMesh(r.kind))
     }
-    if(r.attention&&!picker){
+    if(suited||r.attention&&!picker){
      g.uniform4f(u.glance,0,0,0,0);
      g.uniform4f(u.focusEye,0,0,0,0);g.uniform3f(u.lidSkin,.82,.62,.48);
      g.uniform4f(u.expression,0,0,0,0);

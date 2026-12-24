@@ -41,6 +41,7 @@ python qa/interior_directions.py directions
 python qa/interior_turn.py turn
 python qa/courtyard_book.py east-book
 node qa/elite.cjs
+node qa/elite_model.cjs
 python qa/elite.py elite
 python qa/pulse.py
 node qa/progress.cjs
