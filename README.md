@@ -4,6 +4,10 @@
 
 交大 GTA 是以闵行校园为背景的非官方原创游戏，角色、委托和事件均为虚构。校园模型和基础引擎源自 [SJTU-Minhang](https://github.com/xiaoxiaowilliamwang/SJTU-Minhang)。本仓库独立维护剧情、任务、装备、射击与多人对战。想自由飞行、骑车、传送或单纯逛教室，请打开[漫游交大](https://xiaoxiaowilliamwang.github.io/SJTU-Minhang/)。
 
+[**B 站实机演示 · 四个 NPC 任务与西装 Boss**](https://www.bilibili.com/video/BV1XcSYzsEDM/)
+
+水源社区的讨论和朋友们的试玩反馈，给了我不少改进游戏的想法。如果你在校园里遇到了有趣的事，或在哪个任务里卡住了，欢迎在 [Issues](https://github.com/xiaoxiaowilliamwang/SJTU-GTA/issues) 里写下地点、经过和建议。
+
 ## 剧情模式
 
 从主页选「剧情模式」→「新游戏」，在一餐南门找黄衣同学，按 **E** 接下第一单。按 **Tab** 打开背包、委托和校园地点，按 **M** 查地图。进楼收起装备，按提示与设施互动。**Esc** 可暂停、存档或退出。继续游戏需要同一浏览器和站点来源。
